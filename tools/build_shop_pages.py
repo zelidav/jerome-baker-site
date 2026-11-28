@@ -198,6 +198,9 @@ HEAD = '''<!doctype html>
 <link rel="stylesheet" href="../../css/shop.css">
 <link rel="stylesheet" href="../../css/shop-page.css">
 <link rel="stylesheet" href="../../css/antics.css">
+<link rel="stylesheet" href="../../css/dock.css">
+<link rel="stylesheet" href="../../css/header.css">
+<link rel="stylesheet" href="../../css/megamenu.css">
 {ld}<script defer src="/js/analytics.js"></script>
 </head>
 <body data-crew-count="4" data-glitch="clip">
