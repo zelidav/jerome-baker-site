@@ -95,7 +95,7 @@
   panel.className = 'mm';
   panel.id = 'jbMega';
   panel.hidden = true;
-  panel.innerHTML = '<div class="mm-sheet"><div class="mm-in"></div></div><img class="mm-peek" alt="" aria-hidden="true"><p class="mm-say" aria-hidden="true"></p>';
+  panel.innerHTML = '<div class="mm-sheet"><div class="mm-in"></div></div><img class="mm-peek" alt="" aria-hidden="true" hidden><p class="mm-say" aria-hidden="true"></p>';
   const inner = panel.querySelector('.mm-in'), peekImg = panel.querySelector('.mm-peek'), sayEl = panel.querySelector('.mm-say');
   head.appendChild(panel);
 
@@ -134,6 +134,7 @@
     if (!built[k]) { inner.innerHTML = '<p class="mm-h">Loading the shelves</p>'; }
     else inner.innerHTML = built[k];
     peekImg.src = base + 'assets/crew/' + m.peek + '_s.webp';
+    peekImg.hidden = false;
     sayEl.textContent = m.say;
     const wasHidden = panel.hidden;
     panel.hidden = false;

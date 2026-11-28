@@ -24,6 +24,7 @@
       const img = new Image();
       img.src = 'assets/img/jb-mark.webp';
       img.alt = '';
+      img.width = 520; img.height = 401; // the file's real size, so the box is reserved before it loads
       img.decoding = 'async';
       img.loading = 'lazy';
       img.style.left = Math.round(rnd() * 96 - 6) + '%';
