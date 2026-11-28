@@ -6,6 +6,9 @@
 /products/adrenaline /shop/adrenochrome/ 302
 /products/gift-card /shop/jbd-gift-card/ 302
 /products/lunchbox /shop/jbd-lunchbox/ 302
+/products/snapback-embroidery /shop/terps-snapback-hat/ 302
+/products/jbd-logo-kiss-cut-vinyl-decals /shop/jbd-logo-kiss-cut-vinyl-decals/ 302
+/products/jb-jerome-baker-kiss-cut-stickers /shop/jerome-baker-kiss-cut-stickers/ 302
 /products/mens-smoking-slacks /shop/mens-smoking-slacks/ 302
 /products/womens-satin-pajamas /shop/womens-satin-pajamas/ 302
 /products/maui-glass-script-tee /shop/maui-glass-script-tee/ 302
