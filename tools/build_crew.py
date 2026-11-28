@@ -85,6 +85,7 @@ def head(title, desc, up, extra="", og="assets/icons/og.jpg"):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>if(innerWidth<=760)document.documentElement.classList.add("pre-dock")</script>
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="theme-color" content="#2A3B8E">
