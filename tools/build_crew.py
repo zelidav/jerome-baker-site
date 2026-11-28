@@ -103,6 +103,7 @@ def head(title, desc, up, extra="", og="assets/icons/og.jpg"):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,600;0,700;0,800;0,900;1,900&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{up}css/site.css">
+<link rel="stylesheet" href="{up}css/dock.css">
 <link rel="stylesheet" href="{up}css/crew.css">
 <link rel="stylesheet" href="{up}css/glitch.css">
 {extra}</head>
