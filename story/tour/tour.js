@@ -311,7 +311,7 @@
 
     const cta = el('section', 'cta');
     cta.id = 'enter';
-    cta.innerHTML = '<h2>Come<br>on in.</h2><p>That is twenty-four years, one domain, and a lot of glass. The new site is live now. The old pages stay in the archive for anyone who wants to look back.</p>' +
+    cta.innerHTML = '<h2>Come<br>on in.</h2><p>That is twenty-eight years, one domain, and a lot of glass. The new site is live now. The old pages stay in the archive for anyone who wants to look back.</p>' +
       '<ul class="tiles">' + [['glass', 'Glass', 'One of one, with provenance.', '../../glass/'], ['crew', 'The JB Crew', 'Meet all twenty.', '../../crew/'], ['match', 'Find your crew', 'Four questions.', '../../crew/match/'],
         ['shop', 'Ritual Merch', 'Streetwear, worn by the crew.', '../../shop/'], ['hotshop', 'The Hot Shop', 'The comic.', '../../comics/'], ['travel', 'Travel Guide', 'It gets stranger.', '../../travel/']]
         .map((t) => '<li><a href="' + t[3] + '"><img src="now/' + t[0] + '-d.webp" alt="" loading="lazy"><b>' + t[1] + '</b><span>' + t[2] + '</span></a></li>').join('') + '</ul>' +
@@ -469,7 +469,7 @@
 
   function share() {
     const url = location.href.split('#')[0];
-    if (navigator.share) { navigator.share({ title: 'The way back: 24 years of jeromebaker.com', url }).catch(() => {}); return; }
+    if (navigator.share) { navigator.share({ title: 'The way back: 28 years of jeromebaker.com', url }).catch(() => {}); return; }
     (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(() => flash('Link copied')).catch(() => flash(url));
   }
   function flash(t) {

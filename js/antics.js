@@ -58,7 +58,8 @@
   const cutFor = (img) => {
     const src = img.currentSrc || img.src;
     const m = src.match(/assets\/shop\/(\d+)_\d+(?:_t)?\.webp/);
-    if (!m) return Promise.resolve(src);
+    // live Shopify photos (the streetwear line) are product shots on white with no cutout yet: skip, never carry the white box
+    if (!m) return Promise.resolve(/cdn\.shopify\.com|\/cdn\/shop\//.test(src) ? null : src);
     // always the product shot (photo 0): the other photos are often a model wearing it, and nobody should snatch a person
     const url = base + 'assets/shop/cut/' + m[1] + '_0.webp';
     const im = new Image();
