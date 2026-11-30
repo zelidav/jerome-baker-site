@@ -14,7 +14,7 @@ UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like 
 # not ours to sell on the brand site
 SKIP_TITLES = ('rise energy shot', 'proof of ownership', 'case of skeeter', 'tb05')
 MERCH_TYPES = {'paper products', 'mug', 'all over prints', 'hats', 't-shirt', 'hoodie', 'tank top', 'long-sleeve', 'bags', 'shoes', 'poster', 'home decor', 'gift card', 'accessories'}
-MERCH_VENDORS = {'printify', 'the kind group'}
+MERCH_VENDORS = {'printify', 'the kind group', 'odmpod'}  # odmpod = the Tapstitch streetwear line
 
 
 def get(url, accept='application/json', tries=5):
