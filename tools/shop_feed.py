@@ -26,6 +26,9 @@ STORE = 'https://shop.jeromebaker.com'  # the one store: Printify publishes here
 NOT_SELLABLE = {'womenssmoking-slacks', 'soho-baker-beach-towel', 'tote-bag-aop', 'smoking-dress',
                 'bed-time-baker-womens-satin-pajamas', 'jbd-jerome-baker-designs-small-cell-phone-wallet'}
 
+# product types set on the Tapstitch streetwear line (and the cleaned-up Printify tees) map straight to a site category
+SITE_TYPES = {'T-Shirts': 'T-Shirts', 'Hoodies & Sweatshirts': 'Hoodies & Sweatshirts', 'Jackets': 'Jackets', 'Shirts': 'Polos'}
+
 QUERY = '''query($after:String){products(first:50,after:$after){pageInfo{hasNextPage endCursor} nodes{
  id handle title descriptionHtml vendor productType tags options{name values}
  images(first:6){nodes{url}}
@@ -65,13 +68,13 @@ def items_from(products):
     worn = {pid: c['slug'] for c in crew_data.CREW for pid in c['wear']}
     out = []
     for x in products:
-        if x.get('vendor') != 'Printify' or x['handle'] in NOT_SELLABLE or not x['images'] or not any(v['available'] for v in x['variants']):
+        if x.get('vendor') not in ('Printify', 'ODMPOD') or x['handle'] in NOT_SELLABLE or not x['images'] or not any(v['available'] for v in x['variants']):
             continue
         if any(k in x['title'].lower() for k in shopify.SKIP_TITLES):
             continue
         key = (x['product_type'] + ' ' + x['title'] + ' ' + ' '.join(x['tags'][:3])).lower()
         import re
-        cat = next((c for rx, c in build_shop.SHOPIFY_CATS if re.search(rx, key)), 'Studio Store')
+        cat = SITE_TYPES.get(x['product_type']) or next((c for rx, c in build_shop.SHOPIFY_CATS if re.search(rx, key)), 'Studio Store')
         vs = shopify.variants(x)
         opts = [o for o in x['options'] if o['name'] != 'Title' or len(o['values']) > 1]
         attrs = []
@@ -85,7 +88,7 @@ def items_from(products):
                 attrs.append(dict(name='Amount' if o['name'] == 'Title' else o['name'], src=o['name'], key='', terms=[[v, v.lower()] for v in vals]))
         it = dict(
             id=x['id'], name=scrub.prose(shopify.short_name(x['title'])), slug='shp-' + x['handle'], url=shopify.page_url(x, STORE),
-            price=min(v[2] for v in vs), cats=[cat, 'Studio Store'], imgs=[i['src'] for i in x['images'][:build_shop.MAX_IMGS]], inStock=True,
+            price=min(v[2] for v in vs), cats=[cat, 'Limited Edition Streetwear' if 'limited-streetwear' in x['tags'] else 'Studio Store'], imgs=[i['src'] for i in x['images'][:build_shop.MAX_IMGS]], inStock=True,
             type='variable' if attrs else 'simple', desc=scrub.prose(shopify.clean(x['body_html'])[:1200]), attrs=attrs,
             variations=[[v[0], {a['name']: v[3].get(a['src']) for a in attrs}] for v in vs], shop='shopify', store=STORE)
         it['crew'] = build_shop.crew_for(it, worn)

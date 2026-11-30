@@ -32,10 +32,10 @@ THUMB_W = 480
 TREE = [
     ('Accessories', ['Bags & Backpacks', 'Hats', 'Stickers']),
     ('Footwear', ['Flip Flops', 'Men’s Sneakers', 'Women’s Sneakers']),
-    ('Tops', ['Hoodies & Sweatshirts', 'Polos', 'T-Shirts']),
+    ('Tops', ['Hoodies & Sweatshirts', 'Jackets', 'Polos', 'T-Shirts']),
     ('Loungewear', ['Pajamas, Dresses & Slacks']),
     ('Art & Home', ['Prints & Paintings', 'Home & Kitchen', 'Gift Cards']),
-    ('Collections', ['JB Signature', 'NY Drop 1', 'Studio Store']),
+    ('Collections', ['Limited Edition Streetwear', 'JB Signature', 'NY Drop 1', 'Studio Store']),
 ]
 # jeromebaker.com Shopify product type / title -> the categories above (first match wins)
 SHOPIFY_CATS = [
@@ -45,7 +45,9 @@ SHOPIFY_CATS = [
     (r'towel|pillow|banner|pint|mug', 'Home & Kitchen'),
     (r'wallet|backpack', 'Bags & Backpacks'),
     (r'painting|poster|still life|further|adrenochrome', 'Prints & Paintings'),
-    (r'rug|bento|lunchbox|decor', 'Home & Kitchen'),
+    (r'jacket', 'Jackets'),
+    (r'rugby|polo', 'Polos'),
+    (r'rug|bento|lunchbox|decor', 'Home & Kitchen'),
     (r'hat|cap', 'Hats'),
     (r'hood|sweatshirt', 'Hoodies & Sweatshirts'),
     (r'tote|bag', 'Bags & Backpacks'),
