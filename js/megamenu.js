@@ -32,7 +32,8 @@
     return loaded[file];
   };
   const glass = () => load('js/glass-data.js', () => window.JB_GLASS).then((d) => (d ? load('js/glass-feed.js', () => window.JBGlassFeed).then(() => (window.JBGlassFeed ? window.JBGlassFeed.ready : null)).then(() => d) : d));
-  const shop = () => load('js/shop-data.js', () => window.JBShop);
+  // the built shop data, then the live feed laid over it (same as the shop page), so new categories and products show in the menu
+  const shop = () => load('js/shop-data.js', () => window.JBShop).then((d) => (d ? load('js/shop-feed.js', () => window.JBShopFeed).then(() => (window.JBShopFeed ? window.JBShopFeed.ready : null)).then(() => d) : d));
   const crew = () => load('js/crew-data.js', () => window.JB_CREW);
 
   // ---------- what each menu holds ----------
@@ -212,7 +213,7 @@
     const [G, S] = await Promise.all([glass(), shop()]);
     if (G) add('Glass', G.shelves.filter((s) => G.pieces.some((p) => p.shelf === s.key)).map((s) => `<a href="${base}glass/#s-${esc(s.key)}">${esc(s.title)}</a>`).join(''));
     if (S) {
-      const cats = ['Art & Home', 'Prints & Paintings', 'Home & Kitchen', 'Gift Cards', 'Accessories', 'Hats', 'Bags & Backpacks', 'Footwear', 'Tops', 'Studio Store'];
+      const cats = ['Limited Edition Streetwear', 'Art & Home', 'Prints & Paintings', 'Home & Kitchen', 'Gift Cards', 'Accessories', 'Hats', 'Bags & Backpacks', 'Footwear', 'Tops', 'Hoodies & Sweatshirts', 'Jackets', 'T-Shirts', 'Studio Store'];
       add('Ritual Merch', cats.filter((c) => (S.items || []).some((i) => (i.cats || []).includes(c))).map((c) => `<a href="${base}shop/#cat=${slugify(c)}">${esc(c)}</a>`).join(''));
     }
   };
