@@ -63,7 +63,7 @@ header.top nav a.cartbtn{display:inline-flex;align-items:center;gap:8px;backgrou
 .pcard .worn{position:absolute;right:-16px;top:-22px;width:76px;height:auto;rotate:12deg;z-index:3;filter:drop-shadow(3px 4px 0 rgba(10,10,10,.55));pointer-events:none}
 .pcard .strain{position:absolute;left:-8px;top:12px;z-index:2;background:var(--ink);color:var(--sc,var(--yellow));font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.16em;padding:5px 8px;rotate:-4deg}
 .pcard .meta{background:var(--white);border:2px solid var(--ink);padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
-.pcard h3{margin:0;font-family:var(--display);font-weight:900;font-size:17px;line-height:1.15}
+.pcard h3{margin:0;font-family:var(--display);font-weight:900;font-size:17px;line-height:1.15;overflow-wrap:anywhere;text-transform:none}
 .pcard .sub{font-size:13px;line-height:1.35;color:#3d3d3d}
 .pcard .blurb{font-size:13px;line-height:1.4;color:#2a2a2a;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:auto;padding-top:4px}
@@ -144,7 +144,7 @@ dialog.pd::backdrop{background:rgba(42,59,142,.82);backdrop-filter:blur(2px)}
 .wornby small{display:block;font-family:var(--mono);font-weight:700;font-size:11px;letter-spacing:.14em;opacity:.85}
 .wornby b{font-family:var(--display);font-weight:900;font-size:22px}
 .pd-rec{background:var(--gray);border-top:4px solid var(--ink);padding:26px 22px 34px}
-.pd-rec h3{margin:0 0 20px;font-family:var(--display);font-weight:900;font-size:28px;text-transform:uppercase}
+.pd-rec>h3{margin:0 0 20px;font-family:var(--display);font-weight:900;font-size:28px;text-transform:uppercase}
 .pd-rec .grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 
 /* footer */
