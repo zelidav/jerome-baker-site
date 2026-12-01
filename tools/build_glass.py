@@ -42,11 +42,12 @@ SHELVES = [
     ('giant', 'Giant bongs', 'Four feet of glass and up, pulled by a team of fifteen. One of each, ever.', lambda p: p['shape_code'] == 'GBG'),
     ('le', 'Limited Edition', 'The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one.', lambda p: p['series'] == 'Limited Edition' and p['category'] == 'Signature Glass'),
     ('og', 'Original Series', 'The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last.', lambda p: p['series'] == 'Original Series'),
+    ('skeeters', 'Skeeter lunch boxes', 'Real bongs that come in their own lunch box. Stock pieces, the same build every time.', lambda p: p['category'] == 'Skeeters'),
     ('second', 'Second Life', 'Worked tubes rebuilt into cork-top jars. Each one was something else first.', lambda p: p['category'] == 'Second Life Series'),
     ('jars', 'Standard jars', 'Fumed-glass storage jars with a cork seal, in the sizes you can stock the counter with. Airtight, light-sealed, hand-finished by the studio that pulls the Bakers.', lambda p: p['category'] == 'Storage Jars'),
     ('studio', 'Studio one-offs', 'Rigs, calumets and showpieces off the bench, sold straight from the studio store.', None),
     ('creatures', 'Spirit Creatures', 'Little sea animals worked in clear and color, each one numbered. Turtles, whales, octopus, starfish.', None),
-    ('daily', 'Everyday glass', 'The pieces you actually reach for. Beakers, tubes, Clearboys and the Skeeter lunch boxes.', lambda p: True),
+    ('daily', 'Everyday glass', 'The pieces you actually reach for. Beakers, tubes and Clearboys.', lambda p: True),
     ('kit', 'Bowls, stems and kit', 'The parts that keep a piece working. Bowls, downstems, tips, trays and the fix-it kit.', None),
 ]
 SHELF_KEYS = [k for k, *_ in SHELVES]
