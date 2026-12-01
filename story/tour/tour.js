@@ -133,7 +133,7 @@
         '<a class="tb wb" target="_blank" rel="noopener" title="Open this exact capture on archive.org">archive.org &#8599;</a>' +
         '<button type="button" class="tb-links" aria-pressed="false" title="Outline the old links (L)">Links</button>' +
         '<button type="button" class="tb-pins" aria-pressed="true" title="Show or hide stand-ins">Stand-ins</button>' +
-        '<button type="button" class="tb-loupe" aria-pressed="true" title="Magnifier (M)">Loupe</button>');
+        '<button type="button" class="tb-loupe" aria-pressed="false" title="Magnifier (M). Off by default so the old links stay clickable">Loupe</button>');
     const view = el('div', 'view');
     const pill = el('a', 'srcpill'); pill.target = '_blank'; pill.rel = 'noopener'; view.appendChild(pill);
     screen.append(chrome, view);
@@ -529,7 +529,9 @@
       if (ch.live || !lb2 || lb2.getAttribute('aria-pressed') !== 'true' || !ch.cur) { lens.classList.remove('on'); return; }
       const img = ch.cur.img, r = img.getBoundingClientRect();
       if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) { lens.classList.remove('on'); return; }
-      const Z = 2.2, fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+      // never sit on top of a clickable old link or a stand-in: the lens would hide the highlight and the tip
+      if (e.target.closest && (e.target.closest('.hs') || e.target.closest('.pin'))) { lens.classList.remove('on'); return; }
+      const Z = 1.8, fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
       lens.style.left = e.clientX + 'px'; lens.style.top = e.clientY + 'px';
       lens.style.backgroundImage = 'url("' + img.currentSrc + '")';
       lens.style.backgroundSize = (r.width * Z) + 'px ' + (r.height * Z) + 'px';
