@@ -35,7 +35,7 @@
       w: num(s.w), h: num(s.h), zw: num(s.zw), zh: num(s.zh), mouth: pt(s.mouth), base: pt(s.base), bw: num(s.bw),
     };
     if (!p.w || !p.h) return null;
-    if (['creatures', 'second', 'kit'].includes(shelf) || NO_SMOKE.test(p.name)) p.smoke = false;
+    if (['creatures', 'second', 'jars', 'kit'].includes(shelf) || NO_SMOKE.test(p.name)) p.smoke = false;
     return p;
   };
   const appFeed = (gallery) => {

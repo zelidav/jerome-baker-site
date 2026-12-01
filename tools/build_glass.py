@@ -43,9 +43,10 @@ SHELVES = [
     ('le', 'Limited Edition', 'The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one.', lambda p: p['series'] == 'Limited Edition' and p['category'] == 'Signature Glass'),
     ('og', 'Original Series', 'The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last.', lambda p: p['series'] == 'Original Series'),
     ('second', 'Second Life', 'Worked tubes rebuilt into cork-top jars. Each one was something else first.', lambda p: p['category'] == 'Second Life Series'),
+    ('jars', 'Standard jars', 'Fumed-glass storage jars with a cork seal, in the sizes you can stock the counter with. Airtight, light-sealed, hand-finished by the studio that pulls the Bakers.', lambda p: p['category'] == 'Storage Jars'),
     ('studio', 'Studio one-offs', 'Rigs, calumets and showpieces off the bench, sold straight from the studio store.', None),
     ('creatures', 'Spirit Creatures', 'Little sea animals worked in clear and color, each one numbered. Turtles, whales, octopus, starfish.', None),
-    ('daily', 'Everyday glass', 'The pieces you actually reach for. Beakers, tubes, jars, Clearboys and the Skeeter lunch boxes.', lambda p: True),
+    ('daily', 'Everyday glass', 'The pieces you actually reach for. Beakers, tubes, Clearboys and the Skeeter lunch boxes.', lambda p: True),
     ('kit', 'Bowls, stems and kit', 'The parts that keep a piece working. Bowls, downstems, tips, trays and the fix-it kit.', None),
 ]
 SHELF_KEYS = [k for k, *_ in SHELVES]
@@ -54,7 +55,7 @@ MOUTH = {'JBD-C4A961A67688': [0.02, 0.383], 'JBD-F685F0241C9C': [0.98, 0.306]}
 
 # David 2026-11-11: only pieces you can actually smoke get the sm0ke + "Take a hit" treatment. Spirit Creatures,
 # sculptures (the whales on burl, Cupid's heart, pendants), jars, Skeeter boxes and the kit shelf don't.
-NO_SMOKE_SHELVES = ('creatures', 'second', 'kit')
+NO_SMOKE_SHELVES = ('creatures', 'second', 'jars', 'kit')
 NO_SMOKE_NAMES = re.compile(r'spirit creature|on burl|^cupid$|pendant|jar|skeeter', re.I)
 
 
@@ -68,6 +69,9 @@ def shopify_shelf(p):
         return 'creatures'
     if re.search(r'evo |steeze|nug jug|dipper', t):
         return 'daily'
+    body = (p.get('body_html') or '').lower()
+    if 'keiki' in body or 'calumet' in body or 'calumet' in t:
+        return 'studio'  # small bongs and hammer pipes belong with the studio pieces, not the parts shelf
     if float(p['variants'][0]['price']) >= 300:
         return 'studio'
     return 'kit'
@@ -86,7 +90,7 @@ def shopify_pieces():
             continue
         vs = shopify.variants(p)
         shelf = shopify_shelf(p)
-        one = shelf in ('studio', 'creatures')
+        one = shelf in ('studio', 'creatures') and not re.search(r'keiki|calumet', (p.get('body_html') or '').lower() + p['title'].lower())
         opt = shopify.options(p)
         out.append({
             'id': pid, 'name': shopify.short_name(p['title']), 'shelf': shelf,
@@ -101,7 +105,9 @@ def shopify_pieces():
             **img})
     return out, missing
 # nominal height in inches, for the size line in the piece view
-HEIGHT = {'GBG': 44, 'LEB': 15, 'OSB': 15, 'SPC': 15, 'CUJ': 7, 'BKR': 12, 'STR': 12, 'JRL': 5, 'JRS': 3}
+# app names that read like a SKU on a shop shelf; the app's own name is the source, so fix it there too
+NAME_FIX = {'JBD-F509C63FF56C': 'JB Collectible Jar 3.5g'}
+HEIGHT = {'GBG': 44, 'LEB': 15, 'OSB': 15, 'SPC': 15, 'CUJ': 7, 'BKR': 12, 'STR': 12, 'JRL': 5, 'JRS': 3, '35J': 2}
 
 def size_in(p):
     """Height in inches: the description's own "58 × 20 in" when it has one (the giants all differ), else the shape's
@@ -185,7 +191,7 @@ def gallery_piece(p, img):
     shelf = next(k for k, _, _, match in SHELVES if match and match(p))
     status = {'available': 'available', 'sold': 'sold'}.get(p['status'], 'collected')
     piece = {
-        'id': pid, 'name': p['name'], 'shelf': shelf, 'series': p.get('series') or '', 'shape': p.get('shape') or '',
+        'id': pid, 'name': NAME_FIX.get(pid, p['name']), 'shelf': shelf, 'series': p.get('series') or '', 'shape': p.get('shape') or '',
         'price': p.get('price') or 0, 'status': status, 'online': bool(p.get('online_sale')),
         'edition': p.get('edition') or '', 'standard': (p.get('category') or '').startswith(STANDARD_CATS),
         'inches': size_in(p),

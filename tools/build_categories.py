@@ -67,8 +67,8 @@ CATS = [
          ids=named('The Chong B0ng', 'Patient Zero')),
     dict(slug='calumets', words=('Calumets', 'from the', 'old school.'), title='Jerome Baker Calumets: Hand-Crafted Hammer Pipes',
          desc='Jerome Baker calumets, hand-crafted hammer-style pipes out of Eugene, Oregon glass history. Dusk Dreamer, one of one.',
-         lede='Hand-crafted hammers that hark back to where it all started, Eugene, Oregon. Dusk Dreamer is the calumet in the studio store right now.',
-         ids=named('Dusk Dreamer')),
+         lede='Hand-crafted hammers that hark back to where it all started, Eugene, Oregon. Dusk Dreamer and Whisper Haze are the calumets in the studio store right now.',
+         ids=named('Dusk Dreamer', 'Whisper Haze')),
     dict(slug='limited-edition', words=('Limited', 'Edition', 'crown pieces.'), title='Jerome Baker Limited Edition Glass',
          desc='The Limited Edition Series: wig-wag, millies, knuckles and marbles worked at the bench and signed off as one of one.',
          lede='The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one. Sold pieces stay on the shelf so you can see where they went.',
@@ -77,10 +77,14 @@ CATS = [
          desc='The fifteen-inch Baker silhouette that started it: fumed bulb, straight tube, built to hit and built to last. Original Series, one of one.',
          lede='The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last. Twenty-two pieces, each the only one.',
          ids=shelf('og')),
-    dict(slug='everyday', words=('Everyday', 'glass', 'you reach for.'), title='Jerome Baker Everyday Glass: Beakers, Tubes and Jars',
-         desc='Everyday Jerome Baker glass: EVO beakers and straights, Everyday Steeze bowls, collectible jars, Clearboys and Skeeter lunch boxes.',
-         lede='The pieces you actually reach for. EVO beakers and straights, Everyday Steeze, jars, Clearboys and the Skeeter lunch boxes.',
+    dict(slug='everyday', words=('Everyday', 'glass', 'you reach for.'), title='Jerome Baker Everyday Glass: Beakers, Tubes and Clearboys',
+         desc='Everyday Jerome Baker glass: EVO beakers and straights, Everyday Steeze bowls, Clearboys and Skeeter lunch boxes.',
+         lede='The pieces you actually reach for. EVO beakers and straights, Everyday Steeze, Clearboys and the Skeeter lunch boxes.',
          ids=shelf('daily')),
+    dict(slug='collectible-jars', words=('Collectible', 'jars', 'with corks.'), title='Jerome Baker Collectible Jars: Second Life and Standard Glass Jars',
+         desc='Jerome Baker collectible glass jars: one-of-one Second Life jars rebuilt from worked tubes, and the standard fumed-glass jars with a cork seal.',
+         lede='Cork-top glass jars two ways. Second Life jars were something else first and are each one of one. The standard jars are fumed glass with a cork seal, in large and small.',
+         ids=shelf('second', 'jars')),
     dict(slug='spirit-creatures', words=('Spirit', 'Creatures', 'one by one.'), title='Jerome Baker Spirit Creatures: Handmade Glass Sea Animals',
          desc='Little sea animals worked in clear and color, each one numbered: turtles, whales, octopus, starfish and dolphins. Handmade glass by Jerome Baker.',
          lede='Little sea animals worked in clear and color, each one numbered. Turtles, whales, octopus, starfish.',
@@ -102,7 +106,7 @@ CATS = [
 
 LABEL = {'bongs': 'Bongs', 'studio': 'Studio one-offs', 'dab-rigs': 'Dab rigs', 'accessories': 'Accessories', 'tommy-chong': 'The Chong Bong',
          'calumets': 'Calumets', 'limited-edition': 'Limited Edition', 'original-series': 'Original Series', 'everyday': 'Everyday glass',
-         'spirit-creatures': 'Spirit Creatures', 'tubes': 'Tubes', 'pipes': 'Pipes', 'second-life': 'Second Life'}
+         'spirit-creatures': 'Spirit Creatures', 'tubes': 'Tubes', 'pipes': 'Pipes', 'collectible-jars': 'Collectible Jars', 'second-life': 'Second Life'}
 MARK = '<!--catlinks-->'
 CATCSS = '.catlinks{padding:28px clamp(16px,4vw,48px);background:#0A0A0A;color:#fff;font-weight:700;line-height:2.2}.catlinks b{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);margin-right:10px}.catlinks a{display:inline-block;margin:0 10px 0 0;padding:2px 12px;border:2px solid var(--yellow);color:#fff;text-decoration:none}.catlinks a:hover{background:var(--yellow);color:#0A0A0A}'
 
