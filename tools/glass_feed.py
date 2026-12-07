@@ -131,6 +131,21 @@ def main():
         pieces.append(piece)
         src[pid] = g['cutout_url']
 
+    # Shopify listings on the page (SHP-<product id>): one sold out there shows Sold here with no rebuild. Only when the
+    # pull worked and came back non-empty, so a Shopify outage or rate-limit never marks the whole shelf sold.
+    shp = [i for i in have if i.startswith('SHP-')]
+    if shp:
+        try:
+            import shopify
+            prods = shopify.pull_all()
+        except Exception as e:
+            prods = []
+            print(f'WARNING: Shopify pull failed ({e!r}); Shopify listings keep their built status', file=sys.stderr)
+        if prods:
+            live = {f"SHP-{p['id']}" for p in prods if any(v.get('available') for v in p['variants'])}
+            for i in shp:
+                if i not in live:
+                    status[i] = {'status': 'sold'}  # no price: the page keeps the built one
     order = {k: i for i, (k, *_) in enumerate(bg.SHELVES)}
     rank = {'available': 0, 'sold': 1, 'collected': 2}
     pieces.sort(key=lambda x: (order[x['shelf']], rank[x['status']], -x['price'], x['name']))

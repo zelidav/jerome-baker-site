@@ -18,15 +18,29 @@ MERCH_VENDORS = {'printify', 'the kind group', 'odmpod'}  # odmpod = the Tapstit
 
 
 def get(url, accept='application/json', tries=5):
-    req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept})
+    """Shopify's bot filter 429s one client or the other depending on the day (urllib on 2026-11-21, curl on
+    2026-12-07), so each try asks urllib first and curl second, backing off only when both are refused."""
+    import subprocess
+    code = 0
     for n in range(tries):
         try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept})
             with urllib.request.urlopen(req, timeout=60) as r:
                 return r.read()
         except urllib.error.HTTPError as e:
-            if e.code not in (429, 430, 503) or n == tries - 1:
+            if e.code not in (429, 430, 503):
                 raise
+        r = subprocess.run(['curl', '-sSL', '--max-time', '60', '-H', f'Accept: {accept}', '-w', '\n%{http_code}', url],
+                           capture_output=True)
+        body, _, c = r.stdout.rpartition(b'\n')
+        if c == b'200':
+            return body
+        code = int(c or 0)
+        if code not in (429, 430, 503):
+            break
+        if n < tries - 1:
             time.sleep(4 * 2 ** n)
+    raise urllib.error.HTTPError(url, code, 'Shopify fetch failed (urllib and curl)', None, None)
 
 
 def clean(s):
@@ -61,7 +75,8 @@ def img_url(src, w):
     return src + ('&' if '?' in src else '?') + f'width={w}'
 
 
-def pull(store=STORE):
+def pull_all(store=STORE):
+    """Every product in the store, sold out or not (pull() keeps only the ones you can buy)."""
     out, page = [], 1
     while True:
         batch = json.loads(get(f'{store}/products.json?limit=250&page={page}'))['products']
@@ -70,7 +85,11 @@ def pull(store=STORE):
         out += batch
         page += 1
         time.sleep(1)
-    return [p for p in out if p['images'] and any(v['available'] for v in p['variants'])
+    return out
+
+
+def pull(store=STORE):
+    return [p for p in pull_all(store) if p['images'] and any(v['available'] for v in p['variants'])
             and not any(k in p['title'].lower() for k in SKIP_TITLES)]
 
 
