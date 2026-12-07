@@ -839,10 +839,25 @@ ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" r
   hit.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); press(); } });
   hit.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') release(); });
 
-  /* deep links: #p=<provenance id> opens that piece */
+  /* deep links: #p=<provenance id> opens that piece; #s-<shelf> (the menu's shelf links) goes to that shelf.
+     The shelves are built here, after the feed, so the browser's own jump to #s- found nothing and left you at the
+     top. Jump now, and again as photos above it load and push it down, until the visitor scrolls themselves. */
+  let settle = null;
+  const toShelf = (el) => {
+    if (settle) settle();
+    const go = () => el.scrollIntoView();
+    const ts = [60, 250, 600, 1200, 2500].map((t) => setTimeout(go, t));
+    const stop = () => { ts.forEach(clearTimeout); ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => removeEventListener(ev, stop)); settle = null; };
+    ['wheel', 'touchstart', 'keydown', 'pointerdown'].forEach((ev) => addEventListener(ev, stop, { passive: true }));
+    settle = stop;
+    go();
+  };
   const route = () => {
     const m = location.hash.match(/^#p=(JBD-[A-F0-9]+|SHP-\d+)$/);
-    if (m && byId[m[1]]) open(m[1]);
+    if (m && byId[m[1]]) { open(m[1]); return; }
+    const s = location.hash.match(/^#s-([a-z0-9-]+)$/);
+    const el = s && document.getElementById('s-' + s[1]);
+    if (el) toShelf(el);
   };
   addEventListener('hashchange', route);
   route();
