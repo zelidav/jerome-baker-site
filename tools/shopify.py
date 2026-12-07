@@ -18,17 +18,29 @@ MERCH_VENDORS = {'printify', 'the kind group', 'odmpod'}  # odmpod = the Tapstit
 
 
 def get(url, accept='application/json', tries=5):
-    # Shopify's bot filter 429s Python's urllib (TLS fingerprint) while curl gets 200, so shell out to curl.
+    """Shopify's bot filter 429s one client or the other depending on the day (urllib on 2026-11-21, curl on
+    2026-12-07), so each try asks urllib first and curl second, backing off only when both are refused."""
     import subprocess
+    code = 0
     for n in range(tries):
-        r = subprocess.run(['curl', '-sS', '--max-time', '60', '-H', f'Accept: {accept}', '-w', '\n%{http_code}', url],
+        try:
+            req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': accept})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                return r.read()
+        except urllib.error.HTTPError as e:
+            if e.code not in (429, 430, 503):
+                raise
+        r = subprocess.run(['curl', '-sSL', '--max-time', '60', '-H', f'Accept: {accept}', '-w', '\n%{http_code}', url],
                            capture_output=True)
-        body, _, code = r.stdout.rpartition(b'\n')
-        if code == b'200':
+        body, _, c = r.stdout.rpartition(b'\n')
+        if c == b'200':
             return body
-        if code not in (b'429', b'430', b'503') or n == tries - 1:
-            raise urllib.error.HTTPError(url, int(code or 0), 'curl fetch failed ' + r.stderr.decode()[:200], None, None)
-        time.sleep(4 * 2 ** n)
+        code = int(c or 0)
+        if code not in (429, 430, 503):
+            break
+        if n < tries - 1:
+            time.sleep(4 * 2 ** n)
+    raise urllib.error.HTTPError(url, code, 'Shopify fetch failed (urllib and curl)', None, None)
 
 
 def clean(s):

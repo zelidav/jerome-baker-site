@@ -137,13 +137,16 @@ const glassBoot = () => {
     og: 'linear-gradient(125deg,#036650 0%,#05B48F 55%,#3FE0B8 100%)',
     second: 'linear-gradient(125deg,#F2C200 0%,#FFF100 55%,#FFF86A 100%)',
     jars: 'linear-gradient(125deg,#141F5E 0%,#2A3B8E 55%,#4F67D6 100%)',
-    keiki: 'linear-gradient(125deg,#141F5E 0%,#2A3B8E 55%,#4F67D6 100%)', // blue, between the yellow and red bands
+    keiki: 'linear-gradient(125deg,#036650 0%,#05B48F 55%,#3FE0B8 100%)',
     daily: 'linear-gradient(125deg,#B23A06 0%,#F06A2A 55%,#FF9A52 100%)',
     studio: 'linear-gradient(125deg,#8E1028 0%,#DA2342 55%,#FF5A6E 100%)',
+    rigs: 'linear-gradient(125deg,#141F5E 0%,#2A3B8E 55%,#4F67D6 100%)',
+    calumets: 'linear-gradient(125deg,#B23A06 0%,#F06A2A 55%,#FF9A52 100%)',
+    sculpture: 'linear-gradient(125deg,#F2C200 0%,#FFF100 55%,#FFF86A 100%)',
     creatures: 'linear-gradient(125deg,#036650 0%,#05B48F 55%,#3FE0B8 100%)',
     kit: 'linear-gradient(125deg,#141F5E 0%,#2A3B8E 55%,#4F67D6 100%)',
   };
-  const LIGHT_BANDS = new Set(['second']); // dark type on the yellow band
+  const LIGHT_BANDS = new Set(['second', 'sculpture']); // dark type on the yellow band
   const sold = (p) => p.status !== 'available';
   const tagOf = (p) => (p.status === 'sold' ? 'Sold' : p.status === 'collected' ? 'In a collection' : '');
   const aisles = $('#aisles');

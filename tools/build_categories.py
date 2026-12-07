@@ -52,11 +52,19 @@ CATS = [
     dict(slug='studio', words=('Studio', 'one-offs', 'off the bench.'), title='Jerome Baker Studio Glass: One-of-One Showpieces',
          desc='Rigs, bubblers, beakers and showpieces off the Jerome Baker studio bench, sold straight from the studio store. One of one.',
          lede='Rigs, bubblers and showpieces off the bench, from Jason Harris and the glass artists who work with the studio. Each one is the only one, and checkout and shipping happen on jeromebaker.com.',
-         ids=shelf('studio')),
+         ids=shelf('studio', 'rigs', 'calumets', 'sculpture')),
+    dict(slug='keikis', words=('Keikis,', 'little ones,', 'big hits.'), title='Jerome Baker Keikis: Small Hand-Blown Bongs',
+         desc='Keiki is Hawaiian for little one. Small hand-blown Jerome Baker bongs: the NY Keiki Collection and the Jerome Baker Designs Keikis, each worked a little differently.',
+         lede='Keiki is the Hawaiian word for little one. Compact chuggers, each worked a little differently: the NY Keiki Collection, plus the Jerome Baker Designs Keikis from the studio store.',
+         ids=shelf('keiki')),
+    dict(slug='sculpture', words=('Sculpture', 'and', 'pendants.'), title='Jerome Baker Glass Sculpture and Pendants',
+         desc='Glass made to look at, not to smoke: pieces on burl, figures and pendants from Jerome Baker and the artists who work with the studio.',
+         lede='Glass made to look at, not to smoke. Pieces on burl, figures and pendants, each one of one.',
+         ids=shelf('sculpture')),
     dict(slug='dab-rigs', words=('Dab', 'rigs', 'that look the part.'), title='Jerome Baker Dab Rigs: Stained Glass and Studio Rigs',
          desc='Jerome Baker dab rigs, handmade in the USA. The Stained Glass rigs and the opal-set Ethereal Harvest.',
          lede='Rigs made for dabbing, handmade in the USA. The Stained Glass pair carry the colors of church windows, and Ethereal Harvest is set with scattered opals.',
-         ids=named('Ethereal Harvest', 'Iridium Illusion', 'Mystique Mirage'), only=['SHP-8948052295917', 'SHP-8948012941549', 'SHP-8320563609837']),
+         ids=shelf('rigs')),
     dict(slug='accessories', words=('Accessories', 'for your', 'glass.'), title='Jerome Baker Glass Accessories: Bowls, Downstems and Kits',
          desc='Bowls, downstems, rolling tips, trays, pendants and the fix-it kit. The parts that keep a Jerome Baker piece working.',
          lede='The parts that keep a piece working, and a few things to carry with it. Bowls, downstems, rolling tips, trays, pendants and the fix-it kit.',
@@ -66,9 +74,9 @@ CATS = [
          lede='A worked portrait millie set at the joint, wig-wag bands at the crown and a reversal swirl on the base. The Limited Edition Chong B0ng and the one-of-one prototype that came before it.',
          ids=named('The Chong B0ng', 'Patient Zero')),
     dict(slug='calumets', words=('Calumets', 'from the', 'old school.'), title='Jerome Baker Calumets: Hand-Crafted Hammer Pipes',
-         desc='Jerome Baker calumets, hand-crafted hammer-style pipes out of Eugene, Oregon glass history. Dusk Dreamer, one of one.',
-         lede='Hand-crafted hammers that hark back to where it all started, Eugene, Oregon. Dusk Dreamer and Whisper Haze are the calumets in the studio store right now.',
-         ids=named('Dusk Dreamer', 'Whisper Haze')),
+         desc='Jerome Baker calumets and bubblers, hand-crafted hammer-style pipes out of Eugene, Oregon glass history. One of one.',
+         lede='Hand-crafted hammers and bubblers that hark back to where it all started, Eugene, Oregon.',
+         ids=shelf('calumets')),
     dict(slug='limited-edition', words=('Limited', 'Edition', 'crown pieces.'), title='Jerome Baker Limited Edition Glass',
          desc='The Limited Edition Series: wig-wag, millies, knuckles and marbles worked at the bench and signed off as one of one.',
          lede='The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one. Sold pieces stay on the shelf so you can see where they went.',
@@ -105,7 +113,7 @@ CATS = [
 
 
 LABEL = {'bongs': 'Bongs', 'studio': 'Studio one-offs', 'dab-rigs': 'Dab rigs', 'accessories': 'Accessories', 'tommy-chong': 'The Chong Bong',
-         'calumets': 'Calumets', 'limited-edition': 'Limited Edition', 'original-series': 'Original Series', 'everyday': 'Everyday glass',
+         'calumets': 'Calumets', 'keikis': 'Keikis', 'sculpture': 'Sculpture', 'limited-edition': 'Limited Edition', 'original-series': 'Original Series', 'everyday': 'Everyday glass',
          'spirit-creatures': 'Spirit Creatures', 'tubes': 'Tubes', 'pipes': 'Pipes', 'collectible-jars': 'Collectible Jars', 'second-life': 'Second Life'}
 MARK = '<!--catlinks-->'
 CATCSS = '.catlinks{padding:28px clamp(16px,4vw,48px);background:#0A0A0A;color:#fff;font-weight:700;line-height:2.2}.catlinks b{font:700 12px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--yellow);margin-right:10px}.catlinks a{display:inline-block;margin:0 10px 0 0;padding:2px 12px;border:2px solid var(--yellow);color:#fff;text-decoration:none}.catlinks a:hover{background:var(--yellow);color:#0A0A0A}'

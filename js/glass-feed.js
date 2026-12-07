@@ -17,7 +17,7 @@
   const APP = 'https://jbcustomer.cannacrypted.com';
   const MAKER_IMG = 'https://storage.googleapis.com/jbd-public-product-images/maker/';
   // tools/build_glass.py SHELVES (titles through tools/scrub.py), for a shelf the built page has no pieces on yet
-  const SHELVES = [{"key":"maui","title":"Jason Harris Maui Originals","line":"Hand p!pes Jason makes in his Maui studio. Every marble is fumed, then encased in molten clear glass and folded, so the color moves through bands of changing iridescence. Ships from Maui."},{"key":"giant","title":"Giant b0ngs","line":"Four feet of glass and up, pulled by a team of fifteen. One of each, ever."},{"key":"le","title":"Limited Edition","line":"The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one."},{"key":"og","title":"Original Series","line":"The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last."},{"key":"second","title":"Second Life","line":"Worked tubes rebuilt into cork-top jars. Each one was something else first."},{"key":"keiki","title":"Keikis","line":"Small hand-blown b0ngs, each one worked a little differently. The NY Keiki Collection, plus the Jerome Baker Designs Keikis."},{"key":"studio","title":"Studio one-offs","line":"Rigs, calumets and showpieces off the bench, sold straight from the studio store."},{"key":"creatures","title":"Spirit Creatures","line":"Little sea animals worked in clear and color, each one numbered. Turtles, whales, octopus, starfish."},{"key":"daily","title":"Everyday glass","line":"The pieces you actually reach for. Beakers, tubes, jars, Clearboys and the Skeeter lunch boxes."},{"key":"kit","title":"B0wls, stems and kit","line":"The parts that keep a piece working. B0wls, downstems, tips, trays and the fix-it kit."}];
+  const SHELVES = [{"key":"maui","title":"Jason Harris Maui Originals","line":"Hand p!pes Jason makes in his Maui studio. Every marble is fumed, then encased in molten clear glass and folded, so the color moves through bands of changing iridescence. Ships from Maui."},{"key":"giant","title":"Giant b0ngs","line":"Four feet of glass and up, pulled by a team of fifteen. One of each, ever."},{"key":"le","title":"Limited Edition","line":"The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one."},{"key":"og","title":"Original Series","line":"The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last."},{"key":"second","title":"Second Life","line":"Worked tubes rebuilt into cork-top jars. Each one was something else first."},{"key":"jars","title":"Standard jars","line":"Fumed-glass storage jars with a cork seal, in the sizes you can stock the counter with. Airtight, light-sealed, hand-finished by the studio that pulls the Bakers."},{"key":"keiki","title":"Keikis","line":"Small hand-blown b0ngs, each one worked a little differently. The NY Keiki Collection, plus the Jerome Baker Designs Keikis."},{"key":"studio","title":"Studio b0ngs","line":"Beakers and b0ngs off the studio bench and from the artists who work with it. One of each."},{"key":"rigs","title":"D@b rigs","line":"Rigs made for d@bbing, handmade in the USA. Stained glass, recyclers and opal-set showpieces."},{"key":"calumets","title":"Calumets and bubblers","line":"Hand-crafted hammers and bubblers that hark back to where it all started, Eugene, Oregon."},{"key":"sculpture","title":"Sculpture and pendants","line":"Glass made to look at, not to sm0ke. Pieces on burl, figures and pendants."},{"key":"creatures","title":"Spirit Creatures","line":"Little sea animals worked in clear and color, each one numbered. Turtles, whales, octopus, starfish."},{"key":"daily","title":"Everyday glass","line":"The pieces you actually reach for. Beakers, tubes, Clearboys and the Skeeter lunch boxes."},{"key":"kit","title":"B0wls, stems and kit","line":"The parts that keep a piece working. B0wls, downstems, tips, trays and the fix-it kit."}];
   const NO_SMOKE = /spirit creature|on burl|^cupid$|pendant|jar|skeeter/i;
 
   // one /api/gallery item with a treated `site` image set -> a glass-data piece
@@ -35,7 +35,7 @@
       w: num(s.w), h: num(s.h), zw: num(s.zw), zh: num(s.zh), mouth: pt(s.mouth), base: pt(s.base), bw: num(s.bw),
     };
     if (!p.w || !p.h) return null;
-    if (['creatures', 'second', 'jars', 'kit'].includes(shelf) || NO_SMOKE.test(p.name)) p.smoke = false;
+    if (['creatures', 'second', 'jars', 'kit', 'sculpture'].includes(shelf) || NO_SMOKE.test(p.name)) p.smoke = false;
     return p;
   };
   const appFeed = (gallery) => {
@@ -60,7 +60,8 @@
     fresh.forEach((p) => D.pieces.push(p));
     const shelves = D.shelves || (D.shelves = []);
     (f.shelves || []).forEach((s) => { if (!shelves.some((x) => x.key === s.key)) shelves.push(s); });
-    const order = f.shelf_order || [];
+    // this build's shelf order wins (the feed may still carry an older list); shelves only the feed knows go after
+    const order = SHELVES.map((x) => x.key).concat((f.shelf_order || []).filter((k) => !SHELVES.some((x) => x.key === k)));
     const at = (k) => { const i = order.indexOf(k); return i < 0 ? 99 : i; };
     shelves.sort((a, b) => at(a.key) - at(b.key));
     const sh = (k) => { const i = shelves.findIndex((s) => s.key === k); return i < 0 ? 99 : i; };

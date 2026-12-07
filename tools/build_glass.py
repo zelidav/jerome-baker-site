@@ -45,7 +45,11 @@ SHELVES = [
     ('second', 'Second Life', 'Worked tubes rebuilt into cork-top jars. Each one was something else first.', lambda p: p['category'] == 'Second Life Series'),
     ('jars', 'Standard jars', 'Fumed-glass storage jars with a cork seal, in the sizes you can stock the counter with. Airtight, light-sealed, hand-finished by the studio that pulls the Bakers.', lambda p: p['category'] == 'Storage Jars'),
     ('keiki', 'Keikis', 'Small hand-blown bongs, each one worked a little differently. The NY Keiki Collection, plus the Jerome Baker Designs Keikis.', lambda p: p.get('shape_code') == 'KEI'),
-    ('studio', 'Studio one-offs', 'Rigs, calumets and showpieces off the bench, sold straight from the studio store.', None),
+    # David 2026-12-07: Studio one-offs broken out by kind (from the Shopify tags), so nothing lumps together
+    ('studio', 'Studio bongs', 'Beakers and bongs off the studio bench and from the artists who work with it. One of each.', None),
+    ('rigs', 'Dab rigs', 'Rigs made for dabbing, handmade in the USA. Stained glass, recyclers and opal-set showpieces.', None),
+    ('calumets', 'Calumets and bubblers', 'Hand-crafted hammers and bubblers that hark back to where it all started, Eugene, Oregon.', None),
+    ('sculpture', 'Sculpture and pendants', 'Glass made to look at, not to smoke. Pieces on burl, figures and pendants.', None),
     ('creatures', 'Spirit Creatures', 'Little sea animals worked in clear and color, each one numbered. Turtles, whales, octopus, starfish.', None),
     ('daily', 'Everyday glass', 'The pieces you actually reach for. Beakers, tubes, Clearboys and the Skeeter lunch boxes.', lambda p: True),
     ('kit', 'Bowls, stems and kit', 'The parts that keep a piece working. Bowls, downstems, tips, trays and the fix-it kit.', None),
@@ -56,7 +60,7 @@ MOUTH = {'JBD-C4A961A67688': [0.02, 0.383], 'JBD-F685F0241C9C': [0.98, 0.306]}
 
 # David 2026-11-11: only pieces you can actually smoke get the sm0ke + "Take a hit" treatment. Spirit Creatures,
 # sculptures (the whales on burl, Cupid's heart, pendants), jars, Skeeter boxes and the kit shelf don't.
-NO_SMOKE_SHELVES = ('creatures', 'second', 'jars', 'kit')
+NO_SMOKE_SHELVES = ('creatures', 'second', 'jars', 'kit', 'sculpture')
 NO_SMOKE_NAMES = re.compile(r'spirit creature|on burl|^cupid$|pendant|jar|skeeter', re.I)
 
 
@@ -66,16 +70,25 @@ def smokable(piece):
 
 def shopify_shelf(p):
     t = p['title'].lower()
+    tags = [x.lower() for x in p.get('tags', [])]
     if 'spirit creature' in t:
         return 'creatures'
-    if 'keiki' in t or 'keiki' in [x.lower() for x in p.get('tags', [])]:
+    if 'keiki' in t or 'keiki' in tags:
         return 'keiki'
     if re.search(r'evo |steeze|nug jug|dipper', t):
         return 'daily'
     body = (p.get('body_html') or '').lower()
-    if 'keiki' in body or 'calumet' in body or 'calumet' in t:
-        return 'studio'  # small bongs and hammer pipes belong with the studio pieces, not the parts shelf
-    if float(p['variants'][0]['price']) >= 300:
+    if 'downstem' in tags or 'accessories' in tags:
+        return 'kit'
+    if re.search(r'on burl|^cupid|pendant|sculpt', t) or 'sculpture' in tags:
+        return 'sculpture'
+    if 'ethereal harvest' in t or any(x in tags for x in ('rig', 'rigs', 'dab rigs', 'recycler')):
+        return 'rigs'
+    if any(x in tags for x in ('calumet', 'calumets', 'hammer')) or 'calumet' in body or 'calumet' in t:
+        return 'calumets'
+    if 'keiki' in body:
+        return 'keiki'
+    if 'bong' in tags or 'bongs' in tags or float(p['variants'][0]['price']) >= 300:
         return 'studio'
     return 'kit'
 
@@ -93,7 +106,7 @@ def shopify_pieces():
             continue
         vs = shopify.variants(p)
         shelf = shopify_shelf(p)
-        one = shelf in ('studio', 'creatures') and not re.search(r'keiki|calumet', (p.get('body_html') or '').lower() + p['title'].lower())
+        one = shelf in ('studio', 'rigs', 'calumets', 'sculpture', 'creatures') and not re.search(r'keiki|calumet', (p.get('body_html') or '').lower() + p['title'].lower())
         opt = shopify.options(p)
         out.append({
             'id': pid, 'name': shopify.short_name(p['title']), 'shelf': shelf,
@@ -194,7 +207,8 @@ def gallery_piece(p, img):
     shelf = next(k for k, _, _, match in SHELVES if match and match(p))
     status = {'available': 'available', 'sold': 'sold'}.get(p['status'], 'collected')
     piece = {
-        'id': pid, 'name': NAME_FIX.get(pid, p['name']), 'shelf': shelf, 'series': 'NY Keiki Collection' if p.get('shape_code') == 'KEI' else (p.get('series') or ''), 'shape': p.get('shape') or '',
+        'id': pid, 'name': NAME_FIX.get(pid, p['name']),
+        'shelf': shelf, 'series': 'NY Keiki Collection' if p.get('shape_code') == 'KEI' else (p.get('series') or ''), 'shape': p.get('shape') or '',
         'price': p.get('price') or 0, 'status': status, 'online': bool(p.get('online_sale')),
         'edition': p.get('edition') or '', 'standard': (p.get('category') or '').startswith(STANDARD_CATS),
         'inches': size_in(p),
