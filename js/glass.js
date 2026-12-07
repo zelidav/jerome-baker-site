@@ -176,12 +176,26 @@ const glassBoot = () => {
   // filters
   let price = 'all';
   const only = $('#onlyAvail');
+  // search: every word has to match somewhere in the piece (name, series, shape, shelf, description). The site spells
+  // some words b0ng / p!pe / d@b, so both sides are folded to plain letters first.
+  const gq = $('#gq');
+  const fold = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+    .replace(/0/g, 'o').replace(/!/g, 'i').replace(/@/g, 'a').replace(/\$/g, 's');
+  const shelfTitle = Object.fromEntries(D.shelves.map((s) => [s.key, s.title]));
+  const hay = {};
+  const words = () => fold(gq ? gq.value : '').split(/[^a-z0-9#]+/).filter(Boolean);
+  const matches = (p, ws) => {
+    if (!ws.length) return true;
+    const h = hay[p.id] || (hay[p.id] = ' ' + fold([p.name, p.series, p.shape, p.edition, shelfTitle[p.shelf], p.desc, p.status === 'sold' ? 'sold' : ''].join(' ')).replace(/[^a-z0-9#]+/g, ' ') + ' ');
+    return ws.every((w) => h.includes(' ' + w));  // each word matches the start of a word: "hat" isn't "that"
+  };
   const apply = () => {
     const [lo, hi] = price === 'all' ? [0, Infinity] : price.split('-').map((v, i) => (v === '' ? (i ? Infinity : 0) : Number(v)));
+    const ws = words();
     let shown = 0;
     aisles.querySelectorAll('.tile').forEach((el) => {
       const p = byId[el.dataset.id];
-      const ok = p.price >= lo && p.price < hi && (!only.checked || p.status === 'available');
+      const ok = p.price >= lo && p.price < hi && (!only.checked || p.status === 'available') && matches(p, ws);
       el.hidden = !ok;
       shown += ok;
     });
@@ -198,7 +212,23 @@ const glassBoot = () => {
     apply();
   });
   only.addEventListener('change', apply);
+  if (gq) {
+    // ?q= from the site search's "See all" link
+    const q0 = new URLSearchParams(location.search).get('q');
+    if (q0) gq.value = q0;
+    let t = 0;
+    gq.addEventListener('input', () => {
+      clearTimeout(t);
+      t = setTimeout(() => {
+        apply();
+        const u = new URL(location.href);
+        if (gq.value.trim()) u.searchParams.set('q', gq.value.trim()); else u.searchParams.delete('q');
+        history.replaceState(history.state, '', u);
+      }, 120);
+    });
+  }
   $('#resetFilters').addEventListener('click', () => {
+    if (gq) gq.value = '';
     only.checked = false;
     $('#priceSeg button[data-p=all]').click();
   });

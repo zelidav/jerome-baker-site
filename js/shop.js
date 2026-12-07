@@ -113,6 +113,9 @@ ${p.inStock ? '' : '<span class="soldout">GONE</span>'}
   const prices = D.items.map((p) => p.price);
   const lo = Math.floor(Math.min(...prices)), hi = Math.ceil(Math.max(...prices));
   const st = { cat: '', sort: 'default', q: '', min: lo, max: hi };
+  // ?q= from the site search's "See all merch results" link
+  st.q = new URLSearchParams(location.search).get('q') || '';
+  if (st.q && $('q')) $('q').value = st.q;
 
   const catBtn = (cat, cls) => {
     const n = D.items.filter((p) => inCat(p, cat)).length;
