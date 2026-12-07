@@ -96,27 +96,34 @@ def shopify_shelf(p):
 def shopify_pieces():
     """Glass for sale on the jeromebaker.com Shopify store. Ordering happens there (cart link to Shopify checkout)."""
     out, missing = [], []
-    for p in shopify.pull():
+    for p in shopify.pull_all():
+        if not p['images'] or any(k in p['title'].lower() for k in shopify.SKIP_TITLES):
+            continue
         if shopify.is_merch(p) or any(k in p['title'].lower() for k in SHOPIFY_SKIP):
             continue
         pid = f"SHP-{p['id']}"
+        # David 2026-12-07: sold pieces stay on the shelf, marked Sold. Only ones the site already listed (their photos
+        # are in assets/glass), so years of old sold-out Shopify listings don't flood the shelves.
+        sold = not any(v['available'] for v in p['variants'])
+        if sold and not (OUT / f'{pid}_t.webp').exists():
+            continue
         img = make_images(pid)
         if not img:
             missing.append(f"{p['title']} ({pid})")
             continue
-        vs = shopify.variants(p)
+        vs = shopify.variants(p) or [[v['id'], v['title'], float(v['price']), {}] for v in p['variants']]
         shelf = shopify_shelf(p)
         one = shelf in ('studio', 'rigs', 'calumets', 'sculpture', 'creatures') and not re.search(r'keiki|calumet', (p.get('body_html') or '').lower() + p['title'].lower())
         opt = shopify.options(p)
         out.append({
             'id': pid, 'name': shopify.short_name(p['title']), 'shelf': shelf,
             'series': 'Jerome Baker Designs' if shelf == 'keiki' else 'Studio store', 'shape': p['product_type'] if p['product_type'] not in ('', 'Glass') else '',
-            'price': min(v[2] for v in vs), 'status': 'available', 'online': True, 'shop': 'shopify',
+            'price': min(v[2] for v in vs), 'status': 'sold' if sold else 'available', 'online': not sold, 'shop': 'shopify',
             'edition': '1 of 1' if one else '', 'inches': None,
             'desc': shopify.clean(p['body_html'])[:900],
             'buy': shopify.cart(vs[0][0]), 'verify': shopify.page_url(p),
             'opt': opt[0]['name'] if opt else '',
-            'variants': [[v[0], ' / '.join(x for x in v[3].values() if x) or v[1], v[2]] for v in vs] if opt else [],
+            'variants': [[v[0], ' / '.join(x for x in v[3].values() if x) or v[1], v[2]] for v in vs] if opt and not sold else [],
             'photos': [shopify.img_url(im['src'], 2400) for im in p['images'][:8]],
             **img})
     return out, missing
