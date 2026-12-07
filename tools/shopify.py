@@ -63,7 +63,8 @@ def img_url(src, w):
     return src + ('&' if '?' in src else '?') + f'width={w}'
 
 
-def pull(store=STORE):
+def pull_all(store=STORE):
+    """Every product in the store, sold out or not (pull() keeps only the ones you can buy)."""
     out, page = [], 1
     while True:
         batch = json.loads(get(f'{store}/products.json?limit=250&page={page}'))['products']
@@ -72,7 +73,11 @@ def pull(store=STORE):
         out += batch
         page += 1
         time.sleep(1)
-    return [p for p in out if p['images'] and any(v['available'] for v in p['variants'])
+    return out
+
+
+def pull(store=STORE):
+    return [p for p in pull_all(store) if p['images'] and any(v['available'] for v in p['variants'])
             and not any(k in p['title'].lower() for k in SKIP_TITLES)]
 
 
