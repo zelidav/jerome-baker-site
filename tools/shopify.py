@@ -7,7 +7,7 @@ drops the buyer straight into Shopify checkout. The WooCommerce merch keeps chec
 Only items with at least one variant for sale and at least one photo are pulled."""
 import html, json, re, time, urllib.error, urllib.request
 
-STORE = 'https://jeromebaker.com'
+STORE = 'https://shop.jeromebaker.com'  # jeromebaker.com is the static site since the Dec 8 cutover; Shopify lives here
 # the second Shopify store (merch). Items already on jeromebaker.com are skipped there, so nothing lists twice.
 STORE2 = 'https://www.jeromebaker.shop'
 UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36'
