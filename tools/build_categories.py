@@ -155,6 +155,9 @@ def build(c):
     html = html.replace('href="./"', 'href="../"')
     # head
     url = f'{HOST}/glass/{c["slug"]}/'
+    # drop the Glass page's own canonical and og:url: this page gets its own below (and build_seo.py enforces it)
+    html = re.sub(r'<link rel="canonical" href="[^"]*">\n?', '', html)
+    html = re.sub(r'<meta property="og:url" content="[^"]*">\n?', '', html)
     html = re.sub(r'<title>.*?</title>', f'<title>{esc(c["title"])}</title>', html, 1, re.S)
     html = re.sub(r'<meta name="description" content="[^"]*">', f'<meta name="description" content="{esc(c["desc"])}">', html, 1)
     html = re.sub(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc(c["title"])}">', html, 1)

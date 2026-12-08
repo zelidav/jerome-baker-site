@@ -43,14 +43,25 @@ for rel, p in pages:
     if 'noindex' in html:
         continue
     add = ''
-    if 'rel="canonical"' not in html:
-        add += f'<link rel="canonical" href="{url_of(rel)}">' + NL
+    # exactly one canonical, on the page's own URL, and og:url equal to it (toolbox rule). A page built from another
+    # page's template (glass/<type>/ from glass/) used to carry the template's canonical too, and Google ignores both
+    # when they disagree.
+    own = url_of(rel)
+    tags = re.findall(r'<link rel="canonical" href="([^"]*)">\n?', html)
+    if tags != [own]:
+        html = re.sub(r'<link rel="canonical" href="[^"]*">\n?', '', html)
+        add += f'<link rel="canonical" href="{own}">' + NL
+    og = re.findall(r'<meta property="og:url" content="([^"]*)">', html)
+    if og != [own]:
+        html = re.sub(r'<meta property="og:url" content="[^"]*">\n?', '', html)
+        add += f'<meta property="og:url" content="{own}">' + NL
+    if tags != [own] or og != [own]:
+        done += 1
     if rel == 'index.html' and 'application/ld+json' not in html:
         add += '<script type="application/ld+json">' + json.dumps(ORG, ensure_ascii=False) + '</script>' + NL
     if add:
         html = html.replace('</head>', add + '</head>', 1)
         p.write_text(html, encoding='utf-8', newline='')
-        done += 1
     sitemap.append((url_of(rel), lastmod(rel)))
 
 xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
