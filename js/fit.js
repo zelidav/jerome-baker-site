@@ -1,12 +1,14 @@
 /* "Get the fit": three bundles under "What <name> is wearing" on each crew page.
    Just the piece / The fit (the character's pick, best value per item) / Full fit. All real items at today's
    prices; the "separately" total is the real sum, so nothing is a fake "was" price.
-   TEST MODE like js/promo.js: the bundle code starts with TEST- and does nothing at checkout yet. */
+   LIVE: tapping a bundle mints a real one-use Woo coupon for exactly those items (jbd-glass POST /api/promo/claim,
+   kind 'fit', tier fit = 15% / full = 12%), good for 72 hours. */
 (() => {
   const m = location.pathname.match(/\/crew\/([^/]+)\/$/) || location.pathname.match(/\/crew\/([^/]+)\/index\.html$/);
   if (!m || m[1] === 'match' || document.querySelector('.fit')) return;
   const slug = m[1];
-  const TEST = true;
+  const TEST = false;
+  const APP = 'https://jbcustomer.cannacrypted.com';
   const base = document.documentElement.dataset.base || '';
   const crew = (Array.isArray(window.JB_CREW) ? window.JB_CREW : Object.values(window.JB_CREW || {})).find((c) => c.slug === slug);
   const after = document.querySelector('section.wearing');
@@ -39,7 +41,17 @@
   const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const track = (ev, data) => { (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: ev, page: 'crew', who: slug, test: TEST }, data)); };
-  const code = (k) => (TEST ? 'TEST-' : '') + 'FIT-' + slug.replace(/[^a-z]/g, '').slice(0, 6).toUpperCase() + '-' + k.toUpperCase();
+  // a real code for this bundle: {code} | {limit: true} | {} on failure
+  const claim = async (t) => {
+    try {
+      const r = await fetch(APP + '/api/promo/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ kind: 'fit', tier: t.key, who: slug, items: t.list.map((x) => x.id) }) });
+      if (r.status === 429) return { limit: true };
+      const d = await r.json();
+      return r.ok && d.ok && typeof d.code === 'string' ? { code: d.code } : {};
+    } catch (e) { return {}; }
+  };
+  const codes = {};
 
   const card = (t) => {
     const sum = t.list.reduce((s, x) => s + x.price, 0);
@@ -59,17 +71,31 @@
   sec.innerHTML = `<div class="wrap"><h2 class="display">Get the fit.</h2>` +
     `<p class="fit-lede">Dress like ${esc(crew.name)}. The more of the fit you take, the less each piece costs.</p>` +
     `<div class="fit-row">${tiers.map(card).join('')}</div>` +
-    (TEST ? '<p class="fit-test">Test mode: bundle codes are not valid at checkout yet.</p>' : '') + `</div>`;
+    `</div>`;
   after.after(sec);
 
   sec.querySelectorAll('.fit-tier').forEach((el) => {
     const t = tiers.find((x) => x.key === el.dataset.k);
-    el.querySelector('.fit-go').addEventListener('click', () => {
+    const go = el.querySelector('.fit-go');
+    go.addEventListener('click', async () => {
       const out = el.querySelector('.fit-code');
       if (t.off) {
-        const c = code(t.key);
+        if (go.disabled) return;
+        let c = codes[t.key];
+        if (!c) {
+          go.disabled = true; out.hidden = false; out.textContent = 'Getting your code…';
+          const r = await claim(t);
+          go.disabled = false;
+          if (!r.code) {
+            out.textContent = r.limit ? 'You have claimed the most bundle codes for today. Try again tomorrow.'
+              : 'We could not get a code right now. Try again in a minute.';
+            track('bundle_claim_failed', { tier: t.key, limit: !!r.limit });
+            return;
+          }
+          c = codes[t.key] = r.code;
+        }
         navigator.clipboard?.writeText(c).catch(() => {});
-        out.innerHTML = `Code <b>${esc(c)}</b> copied. Add each piece, then use the code at checkout. ` +
+        out.innerHTML = `Code <b>${esc(c)}</b> copied, good for 72 hours, one use. Add each piece, then use the code at checkout. ` +
           `<a href="${base}shop/#p=${esc(t.list[0].slug)}">Start with the ${esc(t.list[0].name.split(',')[0].toLowerCase())} →</a>`;
         out.hidden = false;
       } else location.href = base + 'shop/#p=' + t.list[0].slug;
