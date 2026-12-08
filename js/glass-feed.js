@@ -3,6 +3,7 @@
    branch every 15 minutes; this merges it into window.JB_GLASS (from js/glass-data.js, so load that first).
      - new pieces are added (their `img` says where their photos live; hand-cut pieces in glass-data.js win)
      - current status and price are applied to every piece, so a sale or price change shows without a rebuild
+     - then the app's own live status (/api/gallery) goes on top, so a sale shows at once, not at the next feed run
    The feed is a nicety: missing, slow (2.5s cap) or malformed, and the page is exactly what glass-data.js says.
    window.JBGlassFeed.ready resolves once the merge is done or given up, and never rejects.
    Pieces Jason adds from his phone (the app's /maker page) also come straight from the app's /api/gallery, so they
@@ -41,6 +42,22 @@
   const appFeed = (gallery) => {
     const pieces = (Array.isArray(gallery) ? gallery : []).map(fromApp).filter(Boolean);
     return { pieces, shelves: SHELVES.filter((x) => pieces.some((p) => p.shelf === x.key)), shelf_order: SHELVES.map((x) => x.key) };
+  };
+  // the app's live status and price for every piece it knows (not only the /maker ones), in the feed's
+  // {status: {id: {status, price}}} shape. Applied last, so a sale shows the moment the app records it instead of
+  // waiting for the 15-minute feed (which GitHub sometimes runs hours apart). Pieces the app doesn't list (Shopify
+  // listings, a few older pieces) keep the feed's status.
+  const appStatus = (gallery) => {
+    const status = {};
+    (Array.isArray(gallery) ? gallery : []).forEach((g) => {
+      const id = g && g.provenance_id;
+      if (typeof id !== 'string' || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return;
+      const s = g.status === 'available' ? 'available' : g.status === 'sold' ? 'sold' : g.status ? 'collected' : null;
+      if (!s) return;
+      status[id] = { status: s };
+      if (typeof g.price === 'number' && isFinite(g.price) && g.price > 0) status[id].price = g.price;
+    });
+    return { pieces: [], shelves: [], status };
   };
 
   window.JBGlassImg = (p, suffix, base) => ((p && p.img) || (base || '') + 'assets/glass/') + p.id + (suffix || '') + '.webp';
@@ -85,6 +102,7 @@
     Promise.all([get(APP + '/api/gallery'), get(FEED + '?t=' + Math.floor(Date.now() / 300000))]).then(([g, f]) => {
       try { if (g) merge(window.JB_GLASS, appFeed(g)); } catch (e) { /* page stays as built */ }
       try { if (f) merge(window.JB_GLASS, f); } catch (e) { /* page stays as built */ }
+      try { if (g) merge(window.JB_GLASS, appStatus(g)); } catch (e) { /* feed status stands */ }
     });
   window.JBGlassFeed = { ready, merge };
 })();
