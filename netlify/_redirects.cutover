@@ -1752,6 +1752,20 @@ https://jeromebaker.cannacrypted.com/*  https://jeromebaker.com/:splat  301!
 /posts/*  /story/  301
 # Shopify collection-scoped product URLs, 2 hops
 /collections/:collection/products/:handle  /products/:handle  301
+# retired merch twins (no longer in the shop feed) -> the live product with the same name
+/shop/herb-tote-bag/  /shop/adjustable-tote-bag/  301
+/shop/herb-tote-bag  /shop/adjustable-tote-bag/  301
+/products/herb-tote-bag  /shop/adjustable-tote-bag/  301
+/shop/vinyl-decal-sticker-set/  /shop/jbd-logo-kiss-cut-vinyl-decals/  301
+/shop/vinyl-decal-sticker-set  /shop/jbd-logo-kiss-cut-vinyl-decals/  301
+/products/vinyl-decal-sticker-set  /shop/jbd-logo-kiss-cut-vinyl-decals/  301
+# retired with the jeromebaker.shop store (no live twin): the hats page
+/shop/baker-designs-snapback-cap/  /shop/hats/  301
+/shop/baker-designs-snapback-cap  /shop/hats/  301
+/shop/represent-in-the-hash-snapback-cap/  /shop/hats/  301
+/shop/represent-in-the-hash-snapback-cap  /shop/hats/  301
+/shop/tasty-terps-camo-trucker-hat/  /shop/hats/  301
+/shop/tasty-terps-camo-trucker-hat  /shop/hats/  301
 # Last-resort catch-all for any product URL not listed above
 /products/*  /glass/  302
 # Last-resort catch-all
