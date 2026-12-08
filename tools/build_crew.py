@@ -95,7 +95,7 @@ def head(title, desc, up, extra="", og="assets/icons/og.jpg"):
 <link rel="manifest" href="{up}site.webmanifest">
 <meta property="og:title" content="{e(title)}">
 <meta property="og:description" content="{e(desc)}">
-<meta property="og:image" content="https://jeromebaker.cannacrypted.com/{og}">
+<meta property="og:image" content="https://jeromebaker.com/{og}">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -416,7 +416,7 @@ def match_page():
 
 def redirect_page(old, new):
     """A tiny page left at an old crew URL so links from before a rename still land."""
-    url = f"https://jeromebaker.cannacrypted.com/crew/{new}/"
+    url = f"https://jeromebaker.com/crew/{new}/"
     name = e(BY_SLUG[new]["name"])
     return f"""<!doctype html>
 <html lang="en">
@@ -428,7 +428,7 @@ def redirect_page(old, new):
 <link rel="canonical" href="{url}">
 <meta property="og:title" content="{name}. The JB Crew">
 <meta property="og:url" content="{url}">
-<meta property="og:image" content="https://jeromebaker.cannacrypted.com/assets/og/crew-{new}.jpg">
+<meta property="og:image" content="https://jeromebaker.com/assets/og/crew-{new}.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">

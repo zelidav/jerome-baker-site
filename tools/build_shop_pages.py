@@ -27,7 +27,7 @@ import scrub  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 HOST = 'https://jeromebaker.com'  # canonical host
-ASSET_HOST = 'https://jeromebaker.cannacrypted.com'  # where site-hosted photos resolve today (flip to HOST at cutover)
+ASSET_HOST = HOST  # flipped at the Dec 8 cutover (was the GitHub Pages staging host)
 FEED = 'https://raw.githubusercontent.com/zelidav/jerome-baker-site/shop-feed/shop-feed.json'
 SHOP_STORE = 'https://shop.jeromebaker.com'
 RETIRED_STORE = 'https://www.jeromebaker.shop'

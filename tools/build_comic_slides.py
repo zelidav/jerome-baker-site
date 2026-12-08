@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HS = os.path.join(ROOT, 'comics', 'hotshop')
 OUT = os.path.join(HS, 'slides')
-SITE = 'https://jeromebaker.cannacrypted.com/'
+SITE = 'https://jeromebaker.com/'
 W, H, FR = 1080, 1350, 22
 YEL, INK, RED, BLUE, WHITE = (255, 241, 0), (10, 10, 10), (218, 35, 66), (42, 59, 142), (255, 255, 255)
 F = 'C:/Windows/Fonts/'
@@ -152,7 +152,7 @@ def end_slide(s):
     im.paste(mark, ((W - mark.width) // 2, 170), mark)
     d = ImageDraw.Draw(im)
     y = 170 + mark.height + 60
-    for t, f, c in (('MORE FROM THE HOT SHOP', BLACK(56), INK), ('jeromebaker.cannacrypted.com/comics', BOLD(40), BLUE),
+    for t, f, c in (('MORE FROM THE HOT SHOP', BLACK(56), INK), ('jeromebaker.com/comics', BOLD(40), BLUE),
                     ('@jerome_baker', MONO(40), RED)):
         tw = d.textlength(t, font=f)
         d.text(((W - tw) / 2, y), t, font=f, fill=c)
