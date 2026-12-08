@@ -52,6 +52,17 @@
   if (!ss('jbpromo-t0')) ss('jbpromo-t0', String(now));
   const sessionAge = () => Date.now() - Number(ss('jbpromo-t0') || now);
 
+  // The app keeps its own count of this visitor's visits (signed token in localStorage) and decides who has earned
+  // a golden ticket; the browser's own count below only decides when to show it.
+  const VKEY = 'jbpromo-visitor';
+  const visitorToken = () => { try { return localStorage.getItem(VKEY); } catch (e) { return null; } };
+  let srvGolden = false;
+  const visited = fetch(APP + '/api/promo/visit', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ visitor: visitorToken() }) })
+    .then((r) => r.json())
+    .then((d) => { if (d && typeof d.visitor === 'string') { try { localStorage.setItem(VKEY, d.visitor); } catch (e) { /* */ } } srvGolden = !!(d && d.golden); })
+    .catch(() => {});
+
   const track = (ev, data) => {
     const row = Object.assign({ event: ev, page: here, test: TEST }, data);
     (window.dataLayer = window.dataLayer || []).push(row);
@@ -95,8 +106,10 @@
     try {
       const body = { kind: o.kind, who: o.who };
       if (o.kind === 'crew') body.items = [o.item];
+      if (o.kind === 'golden') { await visited; body.visitor = visitorToken(); }
       const r = await fetch(APP + '/api/promo/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
       if (r.status === 429) return { limit: true };
+      if (r.status === 403) return { early: true };
       const d = await r.json();
       if (!r.ok || !d.ok || typeof d.code !== 'string') return {};
       const s = String(d.expires_at || ''); // naive UTC from the server (Cloud Run runs in UTC)
@@ -140,7 +153,8 @@
   };
 
   // earned: 3+ visits or 8+ minutes on site, and not more than once every 3 days
-  const goldenEarned = () => (st.visits >= 3 || st.dwell >= 8 * 60e3) && Date.now() - (st.seen.golden || 0) > 72 * H;
+  // the app's say-so on load, or 8+ minutes on site since (the app checks that too when the code is claimed)
+  const goldenEarned = () => (srvGolden || sessionAge() >= 8 * 60e3) && !!visitorToken() && Date.now() - (st.seen.golden || 0) > 72 * H;
   const cool = (k, hours) => Date.now() - (st.seen[k] || 0) > hours * H;
 
   // ---------- the scene ----------
@@ -209,8 +223,8 @@
       const r = await claim(o);
       busy = false;
       if (!r.code) {
-        label.textContent = r.limit ? 'Already claimed today' : 'Try again in a minute';
-        small.textContent = r.limit ? 'one per customer per day' : 'we could not reach the code desk';
+        label.textContent = r.limit ? 'Already claimed today' : r.early ? 'Not earned yet' : 'Try again in a minute';
+        small.textContent = r.limit ? 'one per customer per day' : r.early ? 'keep coming back' : 'we could not reach the code desk';
         track('promo_claim_failed', { kind: o.kind, limit: !!r.limit });
         return;
       }
