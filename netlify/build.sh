@@ -17,7 +17,9 @@ elif [ "$MODE" = "cutover" ]; then
   # (soft-fail: if the feed or python is unavailable, the pages committed in shop/ ship as they are)
   python3 tools/build_shop_pages.py || echo "shop pages: kept the committed copies"
   tar --exclude=./.git --exclude=./netlify --exclude=./dist --exclude=./node_modules --exclude=./dev --exclude=./tools -cf - . | tar -xf - -C dist
-  cp netlify/_redirects.cutover dist/_redirects
+  # today's merch product URLs first (regenerated above from the live feed), so each old /products/<handle> lands on
+  # its own new page instead of the /products/* catch-all
+  cat netlify/shop-redirects.txt netlify/_redirects.cutover > dist/_redirects
   echo "ok: $(grep -vc '^#\|^$' dist/_redirects) redirect rules"
 else
   echo "MODE must be lander or cutover" >&2; exit 1
