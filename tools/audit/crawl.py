@@ -5,7 +5,9 @@ from playwright.sync_api import sync_playwright
 import sys as _s; BASE = _s.argv[2] if len(_s.argv) > 2 else 'https://jeromebaker.cannacrypted.com/'
 CREW = ['torch', 'lunar-larry', 'chomps', 'ocho', 'dj-rivets', 'sticky-ricky', 'big-bill', 'crude', 'beamer', 'mama-cobra',
         'lil-lucky', 'big-stitch', 'gourdo', 'gutterball', 'speedbump', 'dr-squint', 'the-zone-outs', 'lookie-lou', 'mr-x', 'mouthy']
-PAGES = ['', 'glass/', 'shop/', 'crew/', 'crew/match/', 'comics/', 'travel/'] + [f'crew/{c}/' for c in CREW]
+GLASS_CATS = ["bongs", "studio", "keikis", "sculpture", "dab-rigs", "accessories", "tommy-chong", "calumets", "limited-edition", "original-series", "everyday", "collectible-jars", "spirit-creatures", "tubes", "pipes", "second-life"]  # tools/categories.json
+PAGES = (['', 'glass/', 'shop/', 'crew/', 'crew/match/', 'comics/', 'travel/', 'story/', 'story/tour/', 'wholesale/', 'contact/', 'join/',
+          'privacy/', 'terms/', 'returns/', 'shop/hats/', 'shop/t-shirts/'] + [f'glass/{c}/' for c in GLASS_CATS] + [f'crew/{c}/' for c in CREW])
 VIEWS = {'desktop': dict(width=1440, height=900), 'phone': dict(width=390, height=844, is_mobile=True, device_scale_factor=3, has_touch=True)}
 
 out = []

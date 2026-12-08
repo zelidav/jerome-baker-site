@@ -21,14 +21,23 @@ with sync_playwright() as p:
 
     # ---- home
     pg.goto(BASE + '?f=1', wait_until='load'); pg.wait_for_timeout(1500)
+    # the crew drop in a few seconds after load (#62), not at load
+    try: pg.wait_for_function('() => window.JBCrew && JBCrew.bodies && JBCrew.bodies.length > 0', timeout=15000)
+    except Exception: pass
     check('home: floating crew present', pg.locator('.floater').count() > 0, str(pg.locator('.floater').count()))
     check('home: glitch headings marked', pg.locator('.glt').count() > 0, str(pg.locator('.glt').count()))
     check('home: merch cards link into shop', pg.locator('a.mcard[href*="shop/#p="]').count() >= 10, str(pg.locator('a.mcard[href*="shop/#p="]').count()))
     check('home: Find your crew button', pg.locator('a[href*="crew/match"]').count() > 0)
     # crew click-through: freeze a floater, hover, click
-    box = pg.evaluate("() => { const b = JBCrew.bodies[0]; b.hover = true; const r = b.el.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2, slug: b.who.slug}; }")
+    # they peek in from the edge first; a tap only counts once one is floating on screen
+    try: pg.wait_for_function("() => JBCrew.bodies.some((b) => b.state === 'float')", timeout=20000)
+    except Exception: pass
+    box = pg.evaluate("() => { const b = JBCrew.bodies.find((x) => x.state === 'float') || JBCrew.bodies[0]; b.hover = true; const r = b.el.getBoundingClientRect(); return {x: r.left + r.width/2, y: r.top + r.height/2, slug: b.who.slug}; }")
     pg.mouse.move(box['x'], box['y']); pg.wait_for_timeout(700); pg.mouse.click(box['x'], box['y'])
-    try:  # the first move also starts the holo box, which can hold up a software-GL browser for a moment
+    try:  # a tap opens the ask bubble; its "Visit <name>" link goes to the page
+        link = pg.locator(f'.floater a[href*="crew/{box["slug"]}/"]').first
+        link.wait_for(state='visible', timeout=8000)
+        link.click()
         pg.wait_for_url(f"**/crew/{box['slug']}/**", timeout=10000)
     except Exception:
         pass
@@ -36,7 +45,7 @@ with sync_playwright() as p:
 
     # ---- shop
     pg.goto(BASE + 'shop/?f=1', wait_until='load'); pg.wait_for_timeout(1500)
-    check('shop: featured rail has 8', pg.locator('#rail .pcard').count() == 8, str(pg.locator('#rail .pcard').count()))
+    check('shop: featured rail has the 8 picks (plus up to 5 rotating jeromebaker.com items)', 8 <= pg.locator('#rail .pcard').count() <= 13, str(pg.locator('#rail .pcard').count()))
     total = pg.locator('#grid .pcard').count()
     check('shop: full grid renders', total >= 80, str(total))
     pg.click('#cats button[data-cat="Footwear"]'); pg.wait_for_timeout(300)

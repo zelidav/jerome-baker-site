@@ -181,6 +181,8 @@ def build(c):
     html = html.replace('aria-label="Open The Alien"', f'aria-label="Open {esc(hero["name"])}"')
     # crawlable list, replaced by the shelves when the script runs
     html = html.replace('<div id="aisles"></div>', f'<div id="aisles"><ul class="seo-list">\n{piece_rows(ids)}\n</ul></div>', 1)
+    # the Glass page's own Browse-by-type row (links relative to /glass/) would 404 one level down: swap it for this page's
+    html = re.sub(re.escape(MARK) + '.*?' + re.escape(MARK), '', html, flags=re.S)
     html = html.replace('<section class="promise pad">', catlinks('../', c['slug']) + '<section class="promise pad">', 1)
     # filter the data to this category before glass.js draws
     flt = ('<script>(function(){var ids=' + json.dumps(ids) + ';var F=window.JBGlassFeed;var r=F?F.ready:Promise.resolve();'
