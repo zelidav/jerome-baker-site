@@ -28,7 +28,7 @@ PRIVACY = {
     'lede': 'What this site collects, why, and what you can ask us to do with it. Short version: only what you type into a form, used to answer you and send what you signed up for. We do not sell it.',
     'sections': [
         ('who', 'Who we are', f'''
-<p>This site, jeromebaker.cannacrypted.com, is run by Jerome Baker Designs together with Green Garden NY LLC ("Jerome Baker", "we", "us"). Questions about this policy go to {MAIL}.</p>'''),
+<p>This site, jeromebaker.com, is run by Jerome Baker Designs together with Green Garden NY LLC ("Jerome Baker", "we", "us"). Questions about this policy go to {MAIL}.</p>'''),
         ('collect', 'What we collect', '''
 <p>We only collect what you choose to send us through a form on this site:</p>
 <ul>

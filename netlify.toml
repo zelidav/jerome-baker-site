@@ -4,10 +4,11 @@
   publish = "dist"
 
 [build.environment]
-  MODE = "lander"
+  # Dec 8 cutover: jeromebaker.com serves the new site with the one-hop 301s. Rollback: set back to "lander".
+  MODE = "cutover"
   OLD_HOST = "shop.jeromebaker.com"
 
-# previews and branch deploys test the cutover build; production stays the lander until DNS moves
+# previews and branch deploys build the cutover site too
 [context.deploy-preview.environment]
   MODE = "cutover"
 
