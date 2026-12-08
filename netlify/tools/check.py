@@ -47,14 +47,37 @@ def _hit(url, method):
         return 0, str(e), b""
 
 
+SHOP_RULES = HERE.parent / "shop-redirects.txt"
+
+
 def load_rules():
-    out = []
-    for line in RULES.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line or line.startswith("#"):
+    """The rules in deploy order (netlify/build.sh): generated merch redirects first, then _redirects.cutover.
+    First match wins, so a source listed twice is checked against its first rule only."""
+    out, seen, pats = [], set(), []
+    for f in (SHOP_RULES, RULES):
+        if not f.exists():
             continue
-        p = line.split()
-        out.append((p[0], p[1], int(p[2].rstrip("!")) if len(p) > 2 else 301))
+        for line in f.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            p = line.split()
+            src, dst, code = p[0], p[1], int(p[2].rstrip("!")) if len(p) > 2 else 301
+            if src in seen:
+                continue
+            # an earlier :placeholder rule (the generated /collections/:collection/products/<handle>) wins over a
+            # later exact rule it matches, as on Netlify
+            for rx, pdst, pcode in pats:
+                m = rx.match(src)
+                if m:
+                    dst, code = pdst, pcode
+                    for k, v in m.groupdict().items():
+                        dst = dst.replace(":" + k, v)
+                    break
+            seen.add(src)
+            out.append((src, dst, code))
+            if ":" in src and not src.startswith("http"):
+                pats.append((re.compile("^" + re.sub(r":([A-Za-z_]+)", lambda m: "(?P<" + m.group(1) + ">[^/]+)", src) + "/?$"), dst, code))
     return out
 
 
