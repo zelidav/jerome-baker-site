@@ -7,18 +7,20 @@
    Up to 3 offers a session, 60s apart, timed to when attention slips or they look like they're leaving
    (idle after activity, fast scroll back up, desktop exit intent, tab return, product hesitation). Never in the first 30s; one tap to dismiss;
    two dismissals in a row ends offers for the session. Not loaded on the Travel Guide or comics.
-   TEST MODE: codes are made here, start with TEST-, and touch no store. Real codes come from jbd-glass at go-live.
+   LIVE: golden and crew codes are real, minted by jbd-glass (POST /api/promo/claim) only when the visitor taps
+   "Get my code": golden = a glass code (app + Shopify), crew = a one-use Woo coupon for that item. The merch combo
+   has no code here: a paid $75+ merch order earns it and the Woo webhook emails it.
    Review hooks: ?promo=golden|glass|crew forces one now, ?promo=reset clears this browser's state. */
 (() => {
   if (window.JBPromo) return;
-  const TEST = true;
+  const TEST = false;
+  const APP = 'https://jbcustomer.cannacrypted.com';
   const base = document.documentElement.dataset.base || '';
   const path = location.pathname;
   const here = /\/glass\//.test(path) ? 'glass' : /\/shop\//.test(path) ? 'shop' : /\/crew\/match\//.test(path) ? 'match'
     : /\/crew\/([^/]+)\//.test(path) ? 'crew' : /\/(travel|comics)\//.test(path) ? 'off' : 'home';
   if (here === 'off') return;
-  // While codes are TEST codes, real visitors on the live site never see promos. Reviewers opt in once with
-  // ?promo=on (or any ?promo=<kind>), which this browser remembers; ?promo=off opts back out.
+  // Review hooks: ?promo=on (or any ?promo=<kind>) is remembered by this browser; ?promo=off opts it out of promos.
   const optIn = (() => {
     const v = new URLSearchParams(location.search).get('promo');
     try {
@@ -87,7 +89,21 @@
   const money = (n) => '$' + Math.round(n).toLocaleString('en-US');
 
   // ---------- offers ----------
-  const code = (tag) => (TEST ? 'TEST-' : '') + tag + '-' + Math.random().toString(36).slice(2, 6).toUpperCase();
+  // one real code from jbd-glass. {code, pct, exp} on success, {limit: true} when this visitor already has today's,
+  // {} on any other failure (the page then shows no code rather than one that won't work at checkout)
+  const claim = async (o) => {
+    try {
+      const body = { kind: o.kind, who: o.who };
+      if (o.kind === 'crew') body.items = [o.item];
+      const r = await fetch(APP + '/api/promo/claim', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (r.status === 429) return { limit: true };
+      const d = await r.json();
+      if (!r.ok || !d.ok || typeof d.code !== 'string') return {};
+      const s = String(d.expires_at || ''); // naive UTC from the server (Cloud Run runs in UTC)
+      const exp = Date.parse(/[zZ]$|[+-]\d\d:?\d\d$/.test(s) ? s : s + 'Z');
+      return { code: d.code, pct: d.pct, exp: isFinite(exp) ? exp : 0 };
+    } catch (e) { return {}; }
+  };
   const H = 3600e3;
   const OFFERS = {
     golden() {
@@ -95,7 +111,7 @@
       const who = pick(['torch', 'mama-cobra', 'mouthy', 'crude', 'big-bill']);
       return {
         kind: 'golden', who, pct, hours: 48, tag: 'GOLD' + pct,
-        kicker: 'Golden ticket', big: pct + '% off', line: 'any glass on the shelf. Giant b0ngs excluded.',
+        kicker: 'Golden ticket', big: 'Up to 25% off', line: 'any glass on the shelf. Giant b0ngs excluded.',
         say: 'You keep coming back. ' + CREW[who][0] + ' noticed.',
         cta: ['Pick your glass', base + 'glass/'],
       };
@@ -104,8 +120,8 @@
       const off = alienLive() * 0.10;
       return {
         kind: 'glass', who: 'beamer', pct: 10, hours: 72, tag: 'GLASS10',
-        kicker: 'Merch unlocks glass', big: '10% off glass', line: off ? 'with any merch order. Up to ' + money(off) + ' off The Alien.' : 'with any merch order.',
-        say: off ? 'Up to ' + money(off) + ' off. I glow green under UV. Just saying.' : 'Grab a tee, take 10% off the glass.',
+        kicker: 'Merch unlocks glass', big: '10% off glass', line: off ? 'with $75+ of merch. Up to ' + money(off) + ' off The Alien.' : 'with $75+ of merch.', mail: true,
+        say: off ? 'Up to ' + money(off) + ' off. I glow green under UV. Just saying.' : 'Grab some merch, take 10% off the glass.',
         cta: ['Shop merch', base + 'shop/'], alt: off ? ['See The Alien', base + 'glass/#p=' + ALIEN.id] : null,
       };
     },
@@ -133,7 +149,7 @@
   const show = (o, why) => {
     if (!o || open) return;
     const [name, img, color] = CREW[o.who];
-    const c = code(o.tag);
+    let c = null; // the real code, once claimed
     const el = document.createElement('div');
     el.className = 'promo promo-' + o.kind + (reduce ? ' still' : '');
     el.setAttribute('role', 'dialog');
@@ -144,9 +160,10 @@
       `<img class="pr-who" src="${base}assets/crew/${img}_m.webp" alt="${name}" width="220" height="220">` +
       `<div class="pr-sign">` +
         `<p class="pr-kick">${o.kicker}</p><p class="pr-big">${o.big}</p><p class="pr-line">${o.line}</p>` +
-        `<button class="pr-code" type="button" title="Copy code"><span>${c}</span><small>tap to copy</small></button>` +
+        (o.mail ? `<p class="pr-mail">Spend $75 on merch and we email you a code for 10% off any glass.</p>`
+          : `<button class="pr-code" type="button" title="Get your code"><span>Get my code</span><small>one per customer</small></button>`) +
         `<div class="pr-cta"><a class="pr-go" href="${o.cta[1]}">${o.cta[0]}</a>${o.alt ? `<a class="pr-alt" href="${o.alt[1]}">${o.alt[0]}</a>` : ''}</div>` +
-        `<p class="pr-fine">${TEST ? 'TEST CODE, not valid at checkout yet. ' : ''}Good for ${o.hours} hours. One per customer.</p>` +
+        `<p class="pr-fine">${o.mail ? 'The code is emailed once the merch order is paid. Good for 30 days.' : `Good for ${o.hours} hours. One per customer.`}</p>` +
       `</div>` +
       `<p class="pr-say">${o.say}</p>`;
     document.body.appendChild(el);
@@ -157,9 +174,10 @@
 
     let copied = false;
     const keep = () => {
+      if (!c) return;
       copied = true;
       if (!st.wallet.some((t) => t.code === c)) {
-        st.wallet.push({ code: c, kind: o.kind, pct: o.pct, big: o.big, line: o.line, go: o.cta, exp: Date.now() + o.hours * H });
+        st.wallet.push({ code: c, kind: o.kind, pct: o.pct, big: o.big, line: o.line, go: o.cta, exp: o.exp || Date.now() + o.hours * H });
         save(); wallet();
       }
     };
@@ -175,13 +193,37 @@
     const esc = (e) => { if (e.key === 'Escape') shut('esc'); };
     addEventListener('keydown', esc);
     el.querySelector('.pr-x').addEventListener('click', () => shut('x'));
-    el.querySelector('.pr-code').addEventListener('click', (e) => {
-      keep();
+    // first tap mints the real code (jbd-glass), later taps copy it
+    let busy = false;
+    const btn = el.querySelector('.pr-code');
+    if (btn) btn.addEventListener('click', async () => {
+      const label = btn.querySelector('span'), small = btn.querySelector('small');
+      if (c) {
+        navigator.clipboard?.writeText(c).catch(() => {});
+        small.textContent = 'copied, saved to your tickets';
+        track('promo_copied', { kind: o.kind });
+        return;
+      }
+      if (busy) return;
+      busy = true; label.textContent = 'Getting your code'; small.textContent = '';
+      const r = await claim(o);
+      busy = false;
+      if (!r.code) {
+        label.textContent = r.limit ? 'Already claimed today' : 'Try again in a minute';
+        small.textContent = r.limit ? 'one per customer per day' : 'we could not reach the code desk';
+        track('promo_claim_failed', { kind: o.kind, limit: !!r.limit });
+        return;
+      }
+      c = r.code;
+      if (r.pct) { o.pct = r.pct; o.big = r.pct + '% off'; el.querySelector('.pr-big').textContent = o.big; }
+      if (r.exp) o.exp = r.exp;
+      label.textContent = c;
       navigator.clipboard?.writeText(c).catch(() => {});
-      e.currentTarget.querySelector('small').textContent = 'copied, saved to your tickets';
-      track('promo_copied', { kind: o.kind });
+      small.textContent = 'copied, saved to your tickets';
+      keep();
+      track('promo_claimed_code', { kind: o.kind, pct: o.pct });
     });
-    el.querySelectorAll('.pr-go,.pr-alt').forEach((a) => a.addEventListener('click', () => { keep(); navigator.clipboard?.writeText(c).catch(() => {}); shut('claim'); }));
+    el.querySelectorAll('.pr-go,.pr-alt').forEach((a) => a.addEventListener('click', () => { keep(); if (c) navigator.clipboard?.writeText(c).catch(() => {}); shut('claim'); }));
   };
 
   // the claimed tickets stay in a small stub at the corner until they expire
