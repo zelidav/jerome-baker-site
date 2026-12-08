@@ -16,6 +16,8 @@ elif [ "$MODE" = "cutover" ]; then
   # product and category pages from the live merch feed, so a deploy always carries today's prices and names
   # (soft-fail: if the feed or python is unavailable, the pages committed in shop/ ship as they are)
   python3 tools/build_shop_pages.py || echo "shop pages: kept the committed copies"
+  # analytics + the 21+ age gate on every page, including any page a builder just (re)wrote (hard fail: no gate, no deploy)
+  python3 tools/build_analytics.py
   tar --exclude=./.git --exclude=./netlify --exclude=./dist --exclude=./node_modules --exclude=./dev --exclude=./tools -cf - . | tar -xf - -C dist
   # today's merch product URLs first (regenerated above from the live feed), so each old /products/<handle> lands on
   # its own new page instead of the /products/* catch-all

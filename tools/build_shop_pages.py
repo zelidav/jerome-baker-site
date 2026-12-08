@@ -203,6 +203,7 @@ HEAD = '''<!doctype html>
 <link rel="stylesheet" href="../../css/header.css">
 <link rel="stylesheet" href="../../css/megamenu.css">
 {ld}<script defer src="/js/analytics.js"></script>
+<script src="/js/agegate.js"></script>
 </head>
 <body data-crew-count="4" data-glitch="clip">
 <a class="skip" href="#main">Skip to content</a>
