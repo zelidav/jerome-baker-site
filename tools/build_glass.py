@@ -157,7 +157,7 @@ def shape_cut(p):
     """Stock items (Clearboys, Skeeters, jars) are many identical units: the app's gallery shows whichever unit is
     next in line, so its id changes as units sell. Their cutout is keyed by shape (and variant) instead,
     cut/shape-<CODE>[-<VARIANT>].png, so a new unit picks it up with no new cutout."""
-    if not p.get('is_grouped'):
+    if not (p.get('is_grouped') or p.get('dropship')):  # drop-ship listings are keyed by SKU too (a new unit per sale)
         return None
     code = (p.get('shape_code') or '').upper()
     var = (p.get('variant_code') or '').upper()
@@ -232,7 +232,10 @@ def gallery_piece(p, img):
         # app's stable /buy/direct link, show the catalog number instead of a provenance record, and use its photo set
         piece['buy'] = f"{HOST}/buy/direct/{p.get('shape_code')}/{p.get('variant_code')}"
         piece['sku'] = p.get('variant_code') or ''
-        piece['photos'] = (p.get('photos') or [])[:8]
+        # only our own bucket's copies (the app's import writes them there); anything else is dropped
+        piece['photos'] = [u for u in (p.get('photos') or []) if isinstance(u, str)
+                           and u.startswith('https://storage.googleapis.com/jbd-public-product-images/')
+                           and not any(c in u for c in '"\'<> ')][:8]
     if pid in EXTRA_PHOTOS:
         piece['photos'] = EXTRA_PHOTOS[pid]
         piece['flip'] = EXTRA_PHOTOS[pid][0]['src']  # the tile's second look: our own photo, not the app's
