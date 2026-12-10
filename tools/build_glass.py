@@ -134,7 +134,7 @@ def shopify_pieces():
 # nominal height in inches, for the size line in the piece view
 # app names that read like a SKU on a shop shelf; the app's own name is the source, so fix it there too
 NAME_FIX = {'JBD-F509C63FF56C': 'JB Collectible Jar 3.5g'}
-HEIGHT = {'GBG': 44, 'LEB': 15, 'OSB': 15, 'SPC': 15, 'CUJ': 7, 'BKR': 12, 'STR': 12, 'JRL': 5, 'JRS': 3, '35J': 2}
+HEIGHT = {'GBG': 44, 'LEB': 15, 'OSB': 15, 'CUJ': 7, 'BKR': 12, 'STR': 12, 'JRL': 5, 'JRS': 3, '35J': 2}
 
 def size_in(p):
     """Height in inches: the description's own "58 × 20 in" when it has one (the giants all differ), else the shape's
