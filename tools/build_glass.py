@@ -33,12 +33,16 @@ EXTRA_PHOTOS = json.loads(_GP.read_text(encoding='utf-8')) if _GP.exists() else 
 OWN_CATS_ON_SHOPIFY = ('Everyday Steeze',)
 SHOPIFY_SKIP = ('skeeter', 'nug jug')  # Nug Jug = our Large / Small Storage Jars
 # made in runs, not one of one: their tile says In stock instead of 1 of 1 (each Keiki is handmade and different, so not them)
-STANDARD_CATS = ('Classic Clearboy', 'Skeeters')
+STANDARD_CATS = ('Classic Clearboy', 'Skeeters', 'Grateful Dead x GEAR Premium')
+DEAD_CAT = 'Grateful Dead x GEAR Premium'
 
 # shelves, in page order: (key, title, line, match)
 SHELVES = [
     # David 2026-11-12: the Maui pipes are their own category and the first glass you see
     ('maui', 'Jason Harris Maui Originals', 'Hand pipes Jason makes in his Maui studio. Every marble is fumed, then encased in molten clear glass and folded, so the color moves through bands of changing iridescence. Ships from Maui.', lambda p: p['series'] == 'Maui Originals'),
+    # David 2026-12-10: the Grateful Dead shelf. Licensed Grateful Dead x GEAR Premium stock (the app's GDX line),
+    # told through where JB started: Jason meeting Bob Snodgrass on Shakedown Street.
+    ('dead', 'The Grateful Dead Collection', 'Where it all started. July 1989, a Dead show in Foxboro: Jason Harris met Bob Snodgrass on Shakedown Street, then followed him to Eugene to learn glass. This shelf is for the Heads. Officially licensed Grateful Dead x GEAR Premium, stealies, Bertha, bolts and all.', lambda p: p.get('category') == DEAD_CAT),
     ('giant', 'Giant bongs', 'Four feet of glass and up, pulled by a team of fifteen. One of each, ever.', lambda p: p['shape_code'] == 'GBG'),
     ('le', 'Limited Edition', 'The crown pieces. Wig-wag, millies, knuckles and marbles, worked at the bench and signed off as one of one.', lambda p: p['series'] == 'Limited Edition' and p['category'] == 'Signature Glass'),
     ('og', 'Original Series', 'The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last.', lambda p: p['series'] == 'Original Series'),
@@ -61,7 +65,7 @@ MOUTH = {'JBD-C4A961A67688': [0.02, 0.383], 'JBD-F685F0241C9C': [0.98, 0.306]}
 # David 2026-11-11: only pieces you can actually smoke get the sm0ke + "Take a hit" treatment. Spirit Creatures,
 # sculptures (the whales on burl, Cupid's heart, pendants), jars, Skeeter boxes and the kit shelf don't.
 NO_SMOKE_SHELVES = ('creatures', 'second', 'jars', 'kit', 'sculpture')
-NO_SMOKE_NAMES = re.compile(r'spirit creature|on burl|^cupid$|pendant|jar|skeeter', re.I)
+NO_SMOKE_NAMES = re.compile(r'spirit creature|on burl|^cupid$|pendant|\bjar\b|skeeter|grinder|dab mat|downstem|pull-out', re.I)
 
 
 def smokable(piece):
@@ -223,6 +227,12 @@ def gallery_piece(p, img):
         'buy': f'{HOST}/buy/{pid}', 'verify': f'{HOST}/c/piece/{pid}?prov=1', **img}
     if pid in MOUTH:
         piece['mouth'] = MOUTH[pid]
+    if p.get('dropship'):
+        # licensed stock the supplier ships: the unit behind the card changes with every sale, so buy through the
+        # app's stable /buy/direct link, show the catalog number instead of a provenance record, and use its photo set
+        piece['buy'] = f"{HOST}/buy/direct/{p.get('shape_code')}/{p.get('variant_code')}"
+        piece['sku'] = p.get('variant_code') or ''
+        piece['photos'] = (p.get('photos') or [])[:8]
     if pid in EXTRA_PHOTOS:
         piece['photos'] = EXTRA_PHOTOS[pid]
         piece['flip'] = EXTRA_PHOTOS[pid][0]['src']  # the tile's second look: our own photo, not the app's
