@@ -132,6 +132,7 @@ const glassBoot = () => {
   // Sasha's band colors (red, blue, green, yellow, orange), each a gradient within its own hue, under his JB pattern
   const BANDS = {
     maui: 'linear-gradient(170deg,#B5123A 0%,#DA2342 30%,#F0592B 62%,#FDB514 100%)', // a Maui sunset
+    dead: 'linear-gradient(90deg,#DA2342 0%,#DA2342 49.5%,#2A3B8E 50.5%,#2A3B8E 100%)', // split red and blue, like a stealie
     giant: 'linear-gradient(125deg,#8E1028 0%,#DA2342 55%,#FF5A6E 100%)',
     le: 'linear-gradient(125deg,#141F5E 0%,#2A3B8E 55%,#4F67D6 100%)',
     og: 'linear-gradient(125deg,#036650 0%,#05B48F 55%,#3FE0B8 100%)',
@@ -442,7 +443,7 @@ const glassBoot = () => {
     pr.textContent = money(p.price);
     pr.classList.toggle('sold', p.status !== 'available');
     $('#bStatus').textContent = p.status === 'available'
-      ? (p.shop ? 'Available. Checkout and shipping happen on jeromebaker.com.' : p.online ? (p.shelf === 'maui' ? 'Available. Ships from Jason’s studio on Maui, with its provenance record. Shipping is figured from Maui at checkout.' : 'Available. Ships from the studio with its provenance record.') : 'Available through our team. Ask and we will hold it for you.')
+      ? (p.shop ? 'Available. Checkout and shipping happen on jeromebaker.com.' : p.online ? (p.shelf === 'maui' ? 'Available. Ships from Jason’s studio on Maui, with its provenance record. Shipping is figured from Maui at checkout.' : p.shelf === 'dead' ? 'In stock. Ships direct, usually within a few days.' : 'Available. Ships from the studio with its provenance record.') : 'Available through our team. Ask and we will hold it for you.')
       : p.status === 'sold' ? 'Sold. Somebody already took this one home.' : 'In a collection. It is registered to its owner.';
     ctas(p);
     hit.hidden = !smokes(p);
@@ -462,6 +463,7 @@ const glassBoot = () => {
       ['Series', p.series],
       p.shape && p.shop && ['Type', p.shape],
       p.inches && ['Height', `About ${p.inches} in`],
+      p.sku ? ['Item', p.sku] :  // licensed stock: a catalog number, no provenance record
       p.shop ? ['Order', `<a href="${esc(p.verify)}" target="_blank" rel="noopener">jeromebaker.com</a>`] : ['Provenance', `<a href="${esc(p.verify)}" target="_blank" rel="noopener">${esc(p.id)}</a>`],
     ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Provenance' || k === 'Order' ? v : esc(v)}</dd>`).join('');
     history.replaceState(null, '', '#p=' + p.id);
