@@ -1,6 +1,7 @@
 """Retail prices for the lineup table on /wholesale/, from the app's pricing section (jbadmin /admin/section/pricing,
 the prov_pricing table, read through the public /api/master-pricing). Retail (MSRP) only: wholesale numbers never
-go on the public page.
+go on the public page. The Everyday Steeze and EVO sizes have no rows there yet, so they take the Shopify price
+from js/glass-data.js (SHOP below); give them pricing rows and move them into ITEMS to switch.
 
   python tools/wholesale_prices.py --page            rewrite the RETAIL cells in wholesale/index.html (no-JS fallback)
   python tools/wholesale_prices.py --json OUT.json   write {data-item: price text}; the glass-feed job puts it on the
@@ -17,11 +18,16 @@ ITEMS = {
     'og-baker-classic': ['OSB'],
     'keiki': ['KEI'],
     'skeeter': ['SKT'],
-    'everyday-steeze': ['BKR', 'STR'],
     'jars': [['JRL'], ['JRS']],          # shown as "large / small"
     'clearboy': ['CLR'],
     'hats-merch': ['PAP', 'HAT'],
 }
+
+# lineup row -> the Shopify listing (glass-data.js id) whose price it shows
+SHOP = {'steeze-25': 'SHP-8325312282861', 'steeze-32': 'SHP-8325322047725', 'steeze-38': 'SHP-8325343117549',
+        'steeze-45': 'SHP-8325346853101', 'steeze-50': 'SHP-8325350916333',
+        'evo-beaker-12': 'SHP-8424209973485', 'evo-beaker-16': 'SHP-8424223146221',
+        'evo-straight-12': 'SHP-8424159019245', 'evo-straight-16': 'SHP-8424222982381'}
 
 
 def money(v):
@@ -54,6 +60,13 @@ def prices():
             out[item] = text
         else:
             print(f'WARNING: no MSRP in the pricing section for {item} ({codes}); left as is', file=sys.stderr)
+    g = json.loads((ROOT / 'js' / 'glass-data.js').read_text(encoding='utf-8').split('window.JB_GLASS = ', 1)[1].rstrip().rstrip(';'))
+    shop = {p['id']: p.get('price') for p in g['pieces']}
+    for item, pid in SHOP.items():
+        if shop.get(pid):
+            out[item] = money(float(shop[pid]))
+        else:
+            print(f'WARNING: {pid} ({item}) not in glass-data.js; left as is', file=sys.stderr)
     return out
 
 
