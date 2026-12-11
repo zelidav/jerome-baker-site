@@ -35,6 +35,7 @@ jobs:
         run: |
           pip install --quiet pillow numpy opencv-python-headless
           python site/tools/glass_feed.py out --site site
+          python site/tools/wholesale_prices.py --json out/wholesale-prices.json
       - name: Commit if anything changed
         run: |
           cd out
