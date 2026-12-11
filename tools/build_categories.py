@@ -91,7 +91,7 @@ CATS = [
          ids=shelf('daily')),
     dict(slug='collectible-jars', words=('Collectible', 'jars', 'with corks.'), title='Jerome Baker Collectible Jars: Second Life and Standard Glass Jars',
          desc='Jerome Baker collectible glass jars: one-of-one Second Life jars rebuilt from worked tubes, and the standard fumed-glass jars with a cork seal.',
-         lede='Cork-top glass jars two ways. Second Life jars were something else first and are each one of one. The standard jars are fumed glass with a cork seal, in large and small.',
+         lede='Cork-top glass jars two ways. Second Life jars were something else first and are each one of one. The standard jars are fumed glass with a cork seal, in 1oz and 7g.',
          ids=shelf('second', 'jars')),
     dict(slug='spirit-creatures', words=('Spirit', 'Creatures', 'one by one.'), title='Jerome Baker Spirit Creatures: Handmade Glass Sea Animals',
          desc='Little sea animals worked in clear and color, each one numbered: turtles, whales, octopus, starfish and dolphins. Handmade glass by Jerome Baker.',
@@ -180,7 +180,7 @@ def build(c):
     crumb = f'<nav class="crumbs" aria-label="Breadcrumb"><a href="../../">Home</a> / <a href="../">Glass</a> / {esc(c["title"].split(":")[0].replace("Jerome Baker ", ""))}</nav>' + chr(10)
     html = re.sub(r'<h1>.*?</h1>', crumb + f'<h1>\n<span style="background:#FFF100;color:#0A0A0A;rotate:-2deg">{esc(a)}</span>\n<span style="background:#FFFFFF;color:#2A3B8E;rotate:1.5deg">{esc(b)}</span>\n<span style="background:#DA2342;color:#FFFFFF;rotate:-1deg">{esc(d)}</span>\n</h1>', html, 1, re.S)
     html = re.sub(r'<p class="lede">.*?</p>', f'<p class="lede">{esc(c["lede"])}</p>', html, count=1, flags=re.S)
-    html = re.sub(r'<img src="\.\./\.\./assets/glass/JBD-30A28BA0570D\.webp" alt="[^"]*" width="\d+" height="\d+"', lambda m: f'<img src="../../assets/glass/{hero["id"]}.webp" alt="{esc(hero["name"])}, {esc(hero.get("shape") or "glass")} by Jerome Baker" width="{hero["w"]}" height="{hero["h"]}"', html, 1)
+    html = re.sub(r'<img src="\.\./\.\./assets/glass/JBD-30A28BA0570D\.webp" alt="[^"]*" width="\d+" height="\d+"', lambda m: f'<img src="../../assets/glass/{hero["id"]}.webp" alt="{esc(hero["name"])}{"" if (hero.get("shape") or "") in hero["name"] else ", " + esc(hero.get("shape") or "glass")} by Jerome Baker" width="{hero["w"]}" height="{hero["h"]}"', html, 1)
     html = html.replace('aria-label="Open The Alien"', f'aria-label="Open {esc(hero["name"])}"')
     # crawlable list, replaced by the shelves when the script runs
     html = html.replace('<div id="aisles"></div>', f'<div id="aisles"><ul class="seo-list">\n{piece_rows(ids)}\n</ul></div>', 1)
