@@ -31,6 +31,9 @@ EXTRA_PHOTOS = json.loads(_GP.read_text(encoding='utf-8')) if _GP.exists() else 
 # stays with JB's Shopify store. So our Steeze records are left off and the Shopify Steeze listings show instead,
 # and Shopify listings for things we stock ourselves (Skeeter kit, Nug Jug jars) are left off.
 OWN_CATS_ON_SHOPIFY = ('Everyday Steeze',)
+# shapes kept off the public site. KEI = the NY Keiki stock line, held for NY wholesale (David 2026-12-11);
+# the Jerome Baker Designs Keikis from Shopify stay on the Keiki shelf.
+OFF_SITE_SHAPES = ('KEI',)
 SHOPIFY_SKIP = ('skeeter', 'nug jug')  # Nug Jug = our 1oz / 7g storage jars
 # made in runs, not one of one: their tile says In stock instead of 1 of 1 (each Keiki is handmade and different, so not them)
 STANDARD_CATS = ('Classic Clearboy', 'Skeeters', 'Grateful Dead x GEAR Premium')
@@ -48,7 +51,7 @@ SHELVES = [
     ('og', 'Original Series', 'The fifteen-inch Baker silhouette that started it. Fumed bulb, straight tube, built to hit and built to last.', lambda p: p['series'] == 'Original Series'),
     ('second', 'Second Life', 'Worked tubes rebuilt into cork-top jars. Each one was something else first.', lambda p: p['category'] == 'Second Life Series'),
     ('jars', 'Standard jars', 'Fumed-glass storage jars with a cork seal, in the sizes you can stock the counter with. Airtight, light-sealed, hand-finished by the studio that pulls the Bakers.', lambda p: p['category'] == 'Storage Jars'),
-    ('keiki', 'Keikis', 'Small hand-blown bongs, each one worked a little differently. The NY Keiki Collection, plus the Jerome Baker Designs Keikis.', lambda p: p.get('shape_code') == 'KEI'),
+    ('keiki', 'Keikis', 'Small hand-blown bongs, each one worked a little differently.', lambda p: p.get('shape_code') == 'KEI'),
     # David 2026-12-07: Studio one-offs broken out by kind (from the Shopify tags), so nothing lumps together
     ('studio', 'Studio bongs', 'Beakers and bongs off the studio bench and from the artists who work with it. One of each.', None),
     ('rigs', 'Dab rigs', 'Rigs made for dabbing, handmade in the USA. Stained glass, recyclers and opal-set showpieces.', None),
@@ -247,7 +250,8 @@ def main():
     gallery = json.loads(get(HOST + '/api/gallery'))
     pieces, missing = [], []
     for p in gallery:
-        if not (p.get('has_image') or shape_cut(p)) or (p.get('category') or '').startswith(SKIP_CATS + OWN_CATS_ON_SHOPIFY):
+        if (not (p.get('has_image') or shape_cut(p)) or (p.get('category') or '').startswith(SKIP_CATS + OWN_CATS_ON_SHOPIFY)
+                or (p.get('shape_code') or '').upper() in OFF_SITE_SHAPES):
             continue
         pid = p['provenance_id']
         img = make_images(pid, shape_cut(p))
