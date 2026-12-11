@@ -34,6 +34,9 @@ OWN_CATS_ON_SHOPIFY = ('Everyday Steeze',)
 # shapes kept off the public site. KEI = the NY Keiki stock line, held for NY wholesale (David 2026-12-11);
 # the Jerome Baker Designs Keikis from Shopify stay on the Keiki shelf.
 OFF_SITE_SHAPES = ('KEI',)
+# an app record of a piece that sells on Shopify names its listing "(SHP-<id>)" in the description; the Shopify
+# listing is the one the site shows, so the app twin is skipped (the 8 Studio Keikis, registered 2026-12-11)
+SHOPIFY_TWIN = re.compile(r'\(SHP-\d+\)')
 SHOPIFY_SKIP = ('skeeter', 'nug jug')  # Nug Jug = our 1oz / 7g storage jars
 # made in runs, not one of one: their tile says In stock instead of 1 of 1 (each Keiki is handmade and different, so not them)
 STANDARD_CATS = ('Classic Clearboy', 'Skeeters', 'Grateful Dead x GEAR Premium')
@@ -251,7 +254,8 @@ def main():
     pieces, missing = [], []
     for p in gallery:
         if (not (p.get('has_image') or shape_cut(p)) or (p.get('category') or '').startswith(SKIP_CATS + OWN_CATS_ON_SHOPIFY)
-                or (p.get('shape_code') or '').upper() in OFF_SITE_SHAPES):
+                or (p.get('shape_code') or '').upper() in OFF_SITE_SHAPES
+                or SHOPIFY_TWIN.search(p.get('description') or '')):
             continue
         pid = p['provenance_id']
         img = make_images(pid, shape_cut(p))
