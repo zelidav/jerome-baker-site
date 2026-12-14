@@ -31,6 +31,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      # Our merch rules, put back on Shopify before every build: price = cost x2.4 (streetwear) or x2 (Printify) rounded
+      # up to $5, streetwear type + tags; supplier copy is held off the site and David is emailed. See tools/merch_policy.py.
+      - name: Enforce the merch policy
+        env:
+          SHOPIFY_ADMIN_ID: ${{ secrets.SHOPIFY_ADMIN_ID }}
+          SHOPIFY_ADMIN_SECRET: ${{ secrets.SHOPIFY_ADMIN_SECRET }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+        run: python site/tools/merch_policy.py out
       - name: Build the feed
         env:
           SHOPIFY_JBSHOP_KEY: ${{ secrets.SHOPIFY_JBSHOP_KEY }}

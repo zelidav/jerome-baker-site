@@ -1,0 +1,16 @@
+/* Press splash on the home page (Cannabis Now 2026 Holiday Gift Guide), right under the hero */
+.press{padding-bottom:clamp(96px,9vw,130px)!important;background:var(--yellow);border-top:4px solid var(--ink);border-bottom:4px solid var(--ink);position:relative;overflow:hidden}
+.press .wrap{display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(28px,5vw,72px);align-items:center}
+.press-k{display:inline-block;background:var(--ink);color:var(--yellow);font-family:var(--mono);font-weight:700;font-size:13px;letter-spacing:.18em;text-transform:uppercase;padding:8px 14px;rotate:-2deg}
+.press h2{margin:18px 0 0;font-family:var(--display);font-weight:900;font-size:clamp(52px,9vw,132px);line-height:.86;letter-spacing:-.03em;color:var(--ink);text-transform:uppercase}
+.press h2 .now{display:inline-block;background:var(--red);color:var(--white);padding:0 .14em;rotate:-2deg;margin-top:.06em}
+.press-sub{margin:22px 0 0;font-family:var(--display);font-weight:900;font-size:clamp(22px,2.6vw,32px);line-height:1.05;color:var(--blue)}
+.press-quote{margin:18px 0 0;max-width:44ch;font-size:17px;line-height:1.5;color:var(--ink)}
+.press-quote q{font-weight:800}
+.press .ctas{margin-top:26px;display:flex;flex-wrap:wrap;gap:14px}
+.press-shot{position:relative;margin:0;justify-self:center;width:min(100%,460px);background:var(--white);border:4px solid var(--ink);padding:12px 12px 44px;rotate:3deg;box-shadow:12px 12px 0 var(--ink)}
+.press-shot img{display:block;width:100%;height:auto}
+.press-shot figcaption{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-family:var(--mono);font-weight:700;font-size:12px;letter-spacing:.14em}
+.press-shot .burst{position:absolute;right:-34px;top:-34px;width:132px;height:132px;background:var(--red);display:flex;align-items:center;justify-content:center;text-align:center;color:var(--white);font-family:var(--display);font-weight:900;font-size:20px;line-height:.95;z-index:2}
+.press-shot .burst span{rotate:-10deg}
+@media (max-width:760px){.press .wrap{grid-template-columns:1fr}.press-shot{width:86%;margin-top:10px}.press-shot .burst{right:-14px;top:-24px;width:104px;height:104px;font-size:16px}}
