@@ -50,10 +50,12 @@ ${p.inStock ? '' : '<span class="soldout">GONE</span>'}
 
   // ---------- Featured rail ----------
   const rail = $('rail');
-  // the picks, with a few of the jeromebaker.com merch mixed in (a different few each visit)
-  const shopifyPicks = D.items.filter((p) => p.shop === 'shopify' && p.inStock && !/gift card/i.test(p.name)).sort(() => Math.random() - .5).slice(0, 5);
-  const picks = D.featured.map((id) => byId.get(id)).filter(Boolean);
-  shopifyPicks.forEach((p, i) => picks.splice(Math.min(picks.length, 1 + i * 2), 0, p));
+  // the rail is the Limited Edition Streetwear line (David 2026-12-14: streetwear is the first thing people see), newest
+  // first; the old hand picks only fill in if the streetwear feed is ever empty
+  const STREET = 'Limited Edition Streetwear';
+  const isStreet = (p) => p.cats.includes(STREET);
+  let picks = D.items.filter((p) => isStreet(p) && p.inStock).sort((a, b) => b.id - a.id);
+  if (picks.length < 4) picks = picks.concat(D.featured.map((id) => byId.get(id)).filter((p) => p && !picks.includes(p)));
   rail.innerHTML = picks.map(card).join('');
   const reduceRail = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const railStep = () => { const a = rail.children[0], b = rail.children[1]; return a && b ? b.offsetLeft - a.offsetLeft : rail.clientWidth * .8; };
@@ -134,7 +136,7 @@ ${p.inStock ? '' : '<span class="soldout">GONE</span>'}
     let list = D.items.filter((p) => inCat(p, st.cat) && p.price >= st.min && p.price <= st.max &&
       (!q || q.split(/\s+/).every((w) => (p.name + ' ' + p.cats.join(' ')).toLowerCase().includes(w))));
     const cmp = {
-      'default': (a, b) => a.name.localeCompare(b.name),
+      'default': (a, b) => (isStreet(b) - isStreet(a)) || (isStreet(a) ? b.id - a.id : a.name.localeCompare(b.name)),  // streetwear first, newest first
       'name-asc': (a, b) => a.name.localeCompare(b.name),
       'name-desc': (a, b) => b.name.localeCompare(a.name),
       'price-asc': (a, b) => a.price - b.price || a.name.localeCompare(b.name),

@@ -64,11 +64,11 @@ def pull_storefront(key, secret):
         after = page['pageInfo']['endCursor']
 
 
-def items_from(products):
+def items_from(products, held=()):
     worn = {pid: c['slug'] for c in crew_data.CREW for pid in c['wear']}
     out = []
     for x in products:
-        if x.get('vendor') not in ('Printify', 'ODMPOD') or x['handle'] in NOT_SELLABLE or not x['images'] or not any(v['available'] for v in x['variants']):
+        if x.get('vendor') not in ('Printify', 'ODMPOD') or x['handle'] in NOT_SELLABLE or x['handle'] in held or not x['images'] or not any(v['available'] for v in x['variants']):
             continue
         if any(k in x['title'].lower() for k in shopify.SKIP_TITLES):
             continue
@@ -99,7 +99,14 @@ def items_from(products):
 def main(outdir):
     key, secret = os.environ.get('SHOPIFY_JBSHOP_KEY'), os.environ.get('SHOPIFY_JBSHOP_SECRET')
     products = shopify.pull(STORE)  # public product list; the storefront app belongs to the retired www.jeromebaker.shop store
-    items = items_from(products)
+    # tools/merch_policy.py runs first in the workflow and lists products whose copy is still the supplier's: keep them off
+    held = {}
+    hp = os.path.join(outdir, 'merch-holds.json')
+    if os.path.exists(hp):
+        held = json.load(open(hp, encoding='utf-8'))
+        for h, (title, why) in held.items():
+            print(f'held off the site: {title}: {"; ".join(why)}')
+    items = items_from(products, held)
     if len(items) < 5:  # a half-empty read must never wipe the shop: leave the last good feed in place
         sys.exit(f'only {len(items)} products came back; not writing the feed')
     os.makedirs(outdir, exist_ok=True)
