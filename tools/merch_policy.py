@@ -17,7 +17,7 @@ Writes OUTDIR/merch-holds.json ({handle: [reasons]}); tools/shop_feed.py leaves 
 Needs SHOPIFY_ADMIN_ID / SHOPIFY_ADMIN_SECRET (the full-access admin app on the store, vault slug shopify-sku2).
 Emails through Resend when RESEND_API_KEY is set. Without the admin secrets it changes nothing and holds nothing.
 """
-import json, math, os, re, sys, urllib.parse, urllib.request
+import html, json, math, os, re, sys, urllib.parse, urllib.request
 
 SHOP = 'jerome-baker-designs.myshopify.com'
 API = f'https://{SHOP}/admin/api/2025-10/graphql.json'
@@ -104,7 +104,8 @@ def email(new):
     if not key:
         print('no RESEND_API_KEY; not emailing')
         return
-    rows = ''.join(f"<li><b>{t}</b> ({h}): {'; '.join(r)}</li>" for h, (t, r) in new.items())
+    esc = html.escape  # titles and reasons come from Shopify, so they are escaped before going into the email
+    rows = ''.join(f"<li><b>{esc(t)}</b> ({esc(h)}): {esc('; '.join(r))}</li>" for h, (t, r) in new.items())
     body = dict(**{'from': 'JB Site <orders@cannacrypted.com>'}, to=[MAIL_TO], subject=f'Merch held off the site: {len(new)} product(s) need copy',
                 html=f'<p>These went up on Shopify but are held off jeromebaker.com until the name and description are ours '
                      f'(prices, type and tags were fixed automatically):</p><ul>{rows}</ul>'
