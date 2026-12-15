@@ -18,7 +18,7 @@ ITEMS = {
     'og-baker-classic': ['OSB'],
     'keiki': ['KEI'],
     'skeeter': ['SKT'],
-    'jars': [['JRL'], ['JRS']],          # shown as "large / small"
+    'jars': [['JRL'], ['JRS'], ['35J']],  # shown as "1oz / 7g / 3.5g"
     'clearboy': ['CLR'],
     'hats-merch': ['PAP', 'HAT'],
 }
