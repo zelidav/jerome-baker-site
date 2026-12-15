@@ -364,6 +364,8 @@ const glassBoot = () => {
   const zoom = (p, at, index = 0) => window.JBZoom && JBZoom.open({ photos: photosOf(p), at, index });
 
   const visible = () => [...aisles.querySelectorAll('.tile:not([hidden])')].map((el) => el.dataset.id);
+  // next / previous piece stays on the open piece's shelf (David 2026-12-14), in the order the shelf shows them
+  const shelfMates = (p) => [...new Set(visible())].filter((id) => byId[id] && byId[id].shelf === p.shelf);
   new IntersectionObserver(([e]) => document.body.classList.toggle('in-shop', e.isIntersecting), { rootMargin: '-50% 0px -50% 0px' }).observe(aisles);
 
   if (coarse) $('#heroHint').textContent = 'Scroll and each piece lights up as it passes. Tap Take a hit and hold it down.';
@@ -453,7 +455,7 @@ const glassBoot = () => {
     ang.hidden = !ph.length;
     $('#bAngleRow').innerHTML = ph.map((x, i) => `<button type="button" data-i="${i + 1}" aria-label="${esc(x.label || x.alt || 'Photo ' + (i + 2))}"><img src="${x.thumb || x.src}" alt="" loading="lazy" decoding="async">${x.label ? `<span>${esc(x.label)}</span>` : ''}</button>`).join('');
     $('#bAngleN').textContent = ph.length === 1 ? '1 photo' : `${ph.length} photos`;
-    const ids = visible(), at = ids.indexOf(p.id);
+    const ids = shelfMates(p), at = ids.indexOf(p.id);
     const nb = (d) => byId[ids[(at + d + ids.length) % ids.length]];
     $('#bPrevName').textContent = ids.length > 1 && nb(-1) ? nb(-1).name : '';
     $('#bNextName').textContent = ids.length > 1 && nb(1) ? nb(1).name : '';
@@ -541,7 +543,7 @@ const glassBoot = () => {
   }
   bench.addEventListener('click', (e) => { if (e.target === bench) close(); });
   const step = (d) => {
-    const ids = visible();
+    const ids = shelfMates(cur);
     const i = ids.indexOf(cur.id);
     show(byId[ids[(i + d + ids.length) % ids.length] || ids[0]]);
   };
