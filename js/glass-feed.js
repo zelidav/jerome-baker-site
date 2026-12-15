@@ -36,6 +36,11 @@
       w: num(s.w), h: num(s.h), zw: num(s.zw), zh: num(s.zh), mouth: pt(s.mouth), base: pt(s.base), bw: num(s.bw),
     };
     if (!p.w || !p.h) return null;
+    // every photo the maker took, for the panel's "More angles" strip (only our own bucket's files for this piece)
+    const own = MAKER_IMG + id + '/';
+    const photos = (Array.isArray(g.photos) ? g.photos : [])
+      .filter((u) => typeof u === 'string' && u.startsWith(own) && /^[\w./-]+$/.test(u.slice(own.length)));
+    if (photos.length) p.photos = photos;
     if (['creatures', 'second', 'jars', 'kit', 'sculpture'].includes(shelf) || NO_SMOKE.test(p.name)) p.smoke = false;
     return p;
   };
