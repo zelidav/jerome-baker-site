@@ -468,7 +468,10 @@ const glassBoot = () => {
       p.sku ? ['Item', p.sku] :  // licensed stock: a catalog number, no provenance record
       p.shop ? ['Order', `<a href="${esc(p.verify)}" target="_blank" rel="noopener">jeromebaker.com</a>`] : ['Provenance', `<a href="${esc(p.verify)}" target="_blank" rel="noopener">${esc(p.id)}</a>`],
     ].filter(Boolean).map(([k, v]) => `<dt>${k}</dt><dd>${k === 'Provenance' || k === 'Order' ? v : esc(v)}</dd>`).join('');
-    history.replaceState(null, '', '#p=' + p.id);
+    // ?p= rides along with #p= so a copied or shared address previews as this piece (the server never sees the #;
+    // netlify/edge-functions/piece-preview.ts puts the piece's photo, name and price on /glass/?p=<id>)
+    const q = new URLSearchParams(location.search); q.set('p', p.id);
+    history.replaceState(null, '', location.pathname + '?' + q + '#p=' + p.id);
     if (!calm && smokes(p)) bSmoke.on('idle', () => (bImg.complete ? benchMouth() : null), .18, { ...wisp, size: 16 });
   }
 
@@ -491,7 +494,8 @@ const glassBoot = () => {
   bench.addEventListener('close', () => {
     bSmoke.off('idle');
     release(true);
-    history.replaceState(null, '', location.pathname + location.search);
+    const q = new URLSearchParams(location.search); q.delete('p');
+    history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : ''));
     if (goBack()) return;
     if (!calm) page.on('hero', mouthOf(heroImg, HERO), .32, { ...wisp, size: 16 });
   });
@@ -891,7 +895,8 @@ ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" r
     go();
   };
   const route = () => {
-    const m = location.hash.match(/^#p=(JBD-[A-F0-9]+|SHP-\d+)$/);
+    const m = location.hash.match(/^#p=(JBD-[A-F0-9]+|SHP-\d+)$/)
+      || (!location.hash && (new URLSearchParams(location.search).get('p') || '').match(/^(JBD-[A-F0-9]+|SHP-\d+)$/));
     if (m && byId[m[1]]) { open(m[1]); return; }
     const s = location.hash.match(/^#s-([a-z0-9-]+)$/);
     const el = s && document.getElementById('s-' + s[1]);
