@@ -293,7 +293,10 @@ ${rec.length ? `<div class="pd-rec"><h3>Recommended products</h3><div class="gri
     pd.querySelector('.pd-x').focus();
     const h = '#p=' + p.slug;
     if (push) cameIn = false; // browsed on from here: Back now walks this page's own history
-    if (location.hash !== h) history[push ? 'pushState' : 'replaceState'](null, '', h);
+    // ?p= rides along with #p= so a copied or shared address previews as this product (the # never reaches a
+    // server; netlify/edge-functions/piece-preview.ts copies /shop/<slug>/'s preview tags onto /shop/?p=<slug>)
+    if (location.hash !== h || new URLSearchParams(location.search).get('p') !== p.slug)
+      history[push ? 'pushState' : 'replaceState'](null, '', location.pathname + '?p=' + encodeURIComponent(p.slug) + h);
     document.title = p.name + '. Ritual Merch. Jerome Baker';
   };
   // Arrived from another page of the site straight into a product (#p=...)? Closing it goes back there,
@@ -306,7 +309,7 @@ ${rec.length ? `<div class="pd-rec"><h3>Recommended products</h3><div class="gri
     if (!pd.open) return;
     pd.close();
     document.title = 'Ritual Merch. Jerome Baker';
-    if (location.hash.startsWith('#p=')) history.replaceState(null, '', st.cat ? '#cat=' + slugify(st.cat) : location.pathname);
+    if (location.hash.startsWith('#p=') || location.search) history.replaceState(null, '', location.pathname + (st.cat ? '#cat=' + slugify(st.cat) : ''));
     if (goBack()) return;
     if (lastFocus && document.contains(lastFocus)) lastFocus.focus();
   };
@@ -339,4 +342,5 @@ ${rec.length ? `<div class="pd-rec"><h3>Recommended products</h3><div class="gri
 
   render();
   if (location.hash) route(location.hash, true);
+  else if (/^[a-z0-9-]{1,120}$/.test(new URLSearchParams(location.search).get('p') || '')) route('#p=' + new URLSearchParams(location.search).get('p'), true);
 })();

@@ -51,18 +51,36 @@ async function appMeta(id: string): Promise<Meta | null> {
   }
 }
 
+// merch: every product has its own built page, /shop/<slug>/, with its own preview tags; borrow them
+const SLUG = /^[a-z0-9-]{1,120}$/;
+async function shopMeta(origin: string, slug: string): Promise<Meta | null> {
+  try {
+    const r = await fetch(`${origin}/shop/${slug}/`, { signal: AbortSignal.timeout(2500) });
+    if (!r.ok) return null;
+    const html = await r.text();
+    const og = (k: string) => unesc((html.match(new RegExp(`<meta property="og:${k}" content="([^"]*)"`)) || [])[1] || '');
+    const title = og('title').replace(/\.\s*Jerome Baker\s*$/, '').trim();
+    const image = og('image');
+    if (!title || !/^https:\/\//.test(image)) return null;
+    return { title, desc: og('description'), image };
+  } catch (_) {
+    return null;
+  }
+}
+
 export default async (req: Request, context: { next: () => Promise<Response> }) => {
   const url = new URL(req.url);
   const id = url.searchParams.get('p') || '';
-  if (!ID.test(id)) return;
-  const [res, meta] = await Promise.all([context.next(), pieceMeta(url.origin, id)]);
+  const shop = /^\/shop\/?$/.test(url.pathname);
+  if (shop ? !SLUG.test(id) : !ID.test(id)) return;
+  const [res, meta] = await Promise.all([context.next(), shop ? shopMeta(url.origin, id) : pieceMeta(url.origin, id)]);
   if (!meta || !res.ok || !(res.headers.get('content-type') || '').includes('text/html')) return res;
   let html = await res.text();
   const set = (attr: string, key: string, val: string) => {
     // function replacements: a "$" in a price must not be read as a capture group
     html = html.replace(new RegExp(`(<meta ${attr}="${key}" content=")[^"]*(")`), (_m, a, b) => a + esc(val) + b);
   };
-  const title = `${meta.title} | Jerome Baker Glass`;
+  const title = `${meta.title} | Jerome Baker${shop ? '' : ' Glass'}`;
   const share = `${url.origin}${url.pathname}?p=${id}`;
   html = html.replace(/<title>[^<]*<\/title>/, () => `<title>${esc(title)}</title>`);
   set('property', 'og:title', title);
@@ -82,4 +100,4 @@ export default async (req: Request, context: { next: () => Promise<Response> }) 
 };
 
 // every glass page (the shelf pages under /glass/<shelf>/ open pieces too); only ?p= requests are touched
-export const config = { path: ['/glass', '/glass/*'] };
+export const config = { path: ['/glass', '/glass/*', '/shop', '/shop/'] };
