@@ -5,6 +5,11 @@
    - Legal and help pages stay open: privacy, terms, returns, contact, 404.
    - The page stays in the DOM under the overlay; Google treats a legal age interstitial as allowed. */
 (function () {
+  // The old staging host (jeromebaker.cannacrypted.com, still served by GitHub Pages) sends everyone to the real site.
+  if (location.hostname === 'jeromebaker.cannacrypted.com') {
+    location.replace('https://jeromebaker.com' + location.pathname + location.search + location.hash);
+    return;
+  }
   var KEY = 'jb21', DAYS = 30, now = Date.now();
   var path = location.pathname;
   if (/^\/(privacy|terms|returns|contact)(\/|$)|^\/404(\.html)?$/.test(path)) return;
