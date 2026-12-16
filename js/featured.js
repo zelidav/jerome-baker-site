@@ -38,6 +38,7 @@
 .fx-card.merch .fx-pic img{max-height:100%;max-width:100%;margin:0;width:100%;height:100%;object-fit:cover;filter:none}
 .fx-tag{position:absolute;left:10px;top:10px;z-index:1;padding:4px 8px;background:#0A0A0A;color:#FFF100;font:800 11px/1 "JetBrains Mono",monospace;letter-spacing:.08em;text-transform:uppercase}
 .fx-meta{padding:12px 14px 14px}
+.fx-bnpl{position:absolute;left:10px;bottom:10px;z-index:1;padding:5px 9px;background:#2A3B8E;color:#FFF100;font:800 11px/1 Montserrat,Helvetica,Arial,sans-serif;letter-spacing:.04em;text-transform:uppercase}
 .fx-meta b{display:block;font:800 16px/1.2 Montserrat,Helvetica,Arial,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fx-meta span{display:block;margin-top:2px;font:500 13px/1.3 Montserrat,Helvetica,Arial,sans-serif;color:#4a4f60}
 .fx-meta em{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font:500 13px/1.4 Montserrat,Helvetica,Arial,sans-serif;font-style:normal;color:#2a2a2a;min-height:3.9em}
@@ -82,7 +83,7 @@
       ...take((p) => p.shop === 'shopify' && p.shelf === 'daily', 1),
     ].map((p) => ({
       href: `${base}glass/#p=${encodeURIComponent(p.id)}`, img: gimg(p, '_t'), name: p.name,
-      sub: p.shop === 'shopify' ? 'Studio store' : (p.series || 'Glass'), price: p.price, tag: p.edition || (p.shop ? 'In stock' : '1 of 1'), kind: 'glass', blurb: p.desc,
+      sub: p.shop === 'shopify' ? 'Studio store' : (p.series || 'Glass'), price: p.price, tag: p.edition || (p.shop ? 'In stock' : '1 of 1'), kind: 'glass', blurb: p.desc, bnpl: p.status === 'available' && p.online && /^https:\/\/jbcustomer\.cannacrypted\.com\/buy\//.test(p.buy || '') && p.price >= 1 && p.price <= 2200,
     }));
     const byId = new Map(S.items.map((p) => [p.id, p]));
     const ours = shuffle((S.featured || []).map((id) => byId.get(id)).filter((p) => p && p.inStock)).slice(0, 4);
@@ -99,17 +100,17 @@
     // David 2026-11-12: the Jason Harris Maui Originals lead the strip while they're on the shelf
     const maui = live.filter((p) => p.shelf === 'maui').map((p) => ({
       href: `${base}glass/#p=${encodeURIComponent(p.id)}`, img: gimg(p, '_t'), name: p.name,
-      sub: 'New from Maui', price: p.price, tag: 'New · 1 of 1', kind: 'glass', blurb: p.desc,
+      sub: 'New from Maui', price: p.price, tag: 'New · 1 of 1', kind: 'glass', blurb: p.desc, bnpl: p.status === 'available' && p.online && /^https:\/\/jbcustomer\.cannacrypted\.com\/buy\//.test(p.buy || '') && p.price >= 1 && p.price <= 2200,
     }));
     // pieces added in the app since the last site build (js/glass-feed.js) lead the strip too
     const fresh = live.filter((p) => p.img && p.shelf !== 'maui').map((p) => ({
       href: `${base}glass/#p=${encodeURIComponent(p.id)}`, img: gimg(p, '_t'), name: p.name,
-      sub: p.series || 'New glass', price: p.price, tag: 'New · ' + (p.edition || '1 of 1'), kind: 'glass', blurb: p.desc,
+      sub: p.series || 'New glass', price: p.price, tag: 'New · ' + (p.edition || '1 of 1'), kind: 'glass', blurb: p.desc, bnpl: p.status === 'available' && p.online && /^https:\/\/jbcustomer\.cannacrypted\.com\/buy\//.test(p.buy || '') && p.price >= 1 && p.price <= 2200,
     }));
     mix.unshift(...fresh, ...maui);
     const T = ['-1.5deg', '1deg', '-.5deg', '1.5deg', '-1deg', '.5deg'];
     track.innerHTML = mix.map((c, i) => `<a class="fx-card ${c.kind}" href="${c.href}" style="--t:${T[i % T.length]}">
-<span class="fx-pic"><span class="fx-tag">${esc(c.tag)}</span><img src="${esc(c.img)}" alt="" loading="lazy" decoding="async"${c.full ? ` onerror="this.onerror=null;this.src='${esc(c.full)}'"` : ''}></span>
+<span class="fx-pic"><span class="fx-tag">${esc(c.tag)}</span>${c.bnpl ? '<span class="fx-bnpl">Buy now, pay later</span>' : ''}<img src="${esc(c.img)}" alt="" loading="lazy" decoding="async"${c.full ? ` onerror="this.onerror=null;this.src='${esc(c.full)}'"` : ''}></span>
 <span class="fx-meta"><b>${esc(c.name)}</b><span>${esc(c.sub)}</span>${c.blurb ? `<em>${esc(blurb(c.blurb))}</em>` : ''}<i>${money(c.price)}<small>${c.kind === 'glass' ? 'SEE IT →' : 'GET IT →'}</small></i></span></a>`).join('');
     rotate(mix.length);
   };

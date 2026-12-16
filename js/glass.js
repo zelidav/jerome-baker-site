@@ -149,15 +149,19 @@ const glassBoot = () => {
   };
   const LIGHT_BANDS = new Set(['second', 'sculpture']); // dark type on the yellow band
   const sold = (p) => p.status !== 'available';
+  // Buy Now, Pay Later: Sezzle runs on the JB app's own buy pages (jbcustomer /buy/...), shipped online sales only.
+  // Capped at $2,200 so the total with tax and shipping stays under Sezzle's $2,500 limit.
+  const bnpl = (p) => p.status === 'available' && p.online && /^https:\/\/jbcustomer\.cannacrypted\.com\/buy\//.test(p.buy || '') && p.price >= 1 && p.price <= 2200;
+  const quarter = (n) => { const q = Math.round(n * 25) / 100; return '$' + q.toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(q) ? 0 : 2, maximumFractionDigits: 2 }); };
   const tagOf = (p) => (p.status === 'sold' ? 'Sold' : p.status === 'collected' ? 'In a collection' : '');
   const aisles = $('#aisles');
   const tile = (p, feature) => {
     const sub = [p.series === 'Limited Edition' || p.series === 'Original Series' || p.series === 'Giant B0ng Series' ? p.shape : p.series, p.inches && `${p.inches} in`].filter(Boolean).join(', ');
     return `<button type="button" class="tile${feature ? ' feature' : ''}${sold(p) ? ' out' : ''}${p.w > p.h * .8 ? ' wide' : ''}" data-id="${esc(p.id)}" aria-label="${esc(p.name)}, ${sold(p) ? tagOf(p) : money(p.price)}">`
-      + `<span class="frame">${p.standard && !p.edition && sold(p) ? '' : `<span class="pill">${esc(p.edition || (p.shop || p.standard ? 'In stock' : '1 of 1'))}</span>`}${sold(p) ? `<span class="pill gone">${tagOf(p)}</span>` : ''}`
+      + `<span class="frame">${p.standard && !p.edition && sold(p) ? '' : `<span class="pill">${esc(p.edition || (p.shop || p.standard ? 'In stock' : '1 of 1'))}</span>`}${sold(p) ? `<span class="pill gone">${tagOf(p)}</span>` : ''}${bnpl(p) ? '<span class="pill bnpl">Buy now, pay later</span>' : ''}`
       + `<img class="cut" src="${img(p, !feature)}" alt="" loading="lazy" decoding="async"></span>`
       + `<span class="t-name">${esc(p.name)}</span><span class="t-sub">${esc(sub)}</span>`
-      + `<span class="t-price">${sold(p) ? `<s>${money(p.price)}</s>` : money(p.price)}</span></button>`;
+      + `<span class="t-price">${sold(p) ? `<s>${money(p.price)}</s>` : money(p.price)}${bnpl(p) ? `<small class="t-bnpl">or 4 × ${quarter(p.price)}</small>` : ''}</span></button>`;
   };
   aisles.innerHTML = D.shelves.map((s) => {
     const ps = D.pieces.filter((p) => p.shelf === s.key);
@@ -418,7 +422,7 @@ const glassBoot = () => {
       return;
     }
     box.innerHTML = p.online
-      ? `${p.variants && p.variants.length > 1 ? `<label class="bvar"><span>${esc(p.opt || 'Option')}</span><select id="bVar">${p.variants.map(([id, t, pr]) => `<option value="${id}" data-pr="${pr}">${esc(t)}, ${money(pr)}</option>`).join('')}</select></label>` : ''}<a class="btn btn-red" id="bBuy" href="${esc(p.buy)}" target="_blank" rel="noopener">Buy it, ${money(p.price)}</a>`
+      ? `${p.variants && p.variants.length > 1 ? `<label class="bvar"><span>${esc(p.opt || 'Option')}</span><select id="bVar">${p.variants.map(([id, t, pr]) => `<option value="${id}" data-pr="${pr}">${esc(t)}, ${money(pr)}</option>`).join('')}</select></label>` : ''}<a class="btn btn-red" id="bBuy" href="${esc(p.buy)}" target="_blank" rel="noopener">Buy it, ${money(p.price)}</a>${bnpl(p) ? `<p class="bnpl-line"><b>Buy now, pay later.</b> Or 4 interest-free payments of ${quarter(p.price)} with Sezzle at checkout.</p>` : ''}`
       : `<a class="btn btn-red" id="bBuy" href="mailto:sales@jeromebakerny.com?subject=${encodeURIComponent(`Jerome Baker glass: ${p.name} (${p.id})`)}">Ask to buy this piece</a>`;
     const sel = $('#bVar');
     if (sel) sel.onchange = () => {
