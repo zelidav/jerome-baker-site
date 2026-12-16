@@ -141,7 +141,7 @@ def site_footer(up, note=CREW_NOTE):
             f'<b>Shop merch</b><a href="{up}shop/">Ritual merch</a></div></div>'
             f'<p class="sf-legal">© 2026 Jerome Baker Designs. Adults 21+ only. {note}</p>'
             f'<nav class="sf-policy" aria-label="Policies"><a href="{up}privacy/">Privacy policy</a><a href="{up}terms/">Terms of service</a>'
-            f'<a href="{up}returns/">Returns and refunds</a></nav></footer>')
+            f'<a href="{up}returns/">Returns and refunds</a><a href="{up}shipping/">Shipping policy</a><a href="{up}contact/">Contact</a></nav></footer>')
 
 
 def mate(slug, up, k):

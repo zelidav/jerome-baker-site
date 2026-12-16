@@ -1,4 +1,4 @@
-"""Builds the policy pages (privacy/, terms/, returns/) and puts the policy links in every page footer.
+"""Builds the policy pages (privacy/, terms/, returns/, shipping/) and puts the policy links in every page footer.
 
 The copy lives here so the three pages share one head, header and footer. Business terms come from David
 (2026-11-17): seller is Green Garden NY LLC or Jerome Baker Designs; glass returnable in original packaging and
@@ -11,7 +11,7 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-UPDATED = 'November 17, 2026'
+UPDATED = 'December 16, 2026'
 EMAIL = 'info@jeromebakerny.com'
 
 # DEFAULT values (not given by David yet)
@@ -19,7 +19,7 @@ RETURN_DAYS = 14        # glass return window, days from delivery
 BREAK_DAYS = 7          # report shipping breakage within, days from delivery
 MERCH_DAYS = 14         # report a merch defect within, days from delivery
 
-PAGES = [('privacy', 'Privacy'), ('terms', 'Terms'), ('returns', 'Returns')]
+PAGES = [('privacy', 'Privacy'), ('terms', 'Terms'), ('returns', 'Returns'), ('shipping', 'Shipping')]
 
 MAIL = f'<a href="mailto:{EMAIL}">{EMAIL}</a>'
 
@@ -53,7 +53,9 @@ PRIVACY = {
 <li>Our hosting and database provider, where the forms are stored.</li>
 <li>The services that send our emails and texts.</li>
 <li>The customer list we use to keep track of retailers and fans.</li>
-<li>Payment processors and shipping carriers, when you buy something (see below).</li>
+<li>Our card payment processor, when you pay by card.</li>
+<li>Sezzle, if you choose Pay in 4 at checkout. Sezzle receives your order and contact details so it can run the payment, and handles them under its own privacy policy.</li>
+<li>Shipping carriers and our shipping label service, which get your name, address and phone so the package arrives.</li>
 </ul>
 <p>We will also share information if the law requires it, or to protect our rights, our customers or the public.</p>'''),
         ('buying', 'When you buy', '''
@@ -90,7 +92,16 @@ TERMS = {
 <li>The JB Crew characters and The Hot Shop comics are fiction. The merch is real.</li>
 </ul>'''),
         ('orders', 'Orders, payment and shipping', '''
-<p>Your order is an offer to buy. It is accepted when we confirm it and charge your payment method. You agree to give accurate payment, shipping and contact details. Glass ships from the studio, packed for the trip; merch is made to order and ships from Ritual Merch. Delivery times are estimates.</p>'''),
+<p>Your order is an offer to buy. It is accepted when we confirm it and charge your payment method. You agree to give accurate payment, shipping and contact details. Glass ships from the studio, packed for the trip; merch is made to order and ships from Ritual Merch. Delivery times are estimates. More in our <a href="../shipping/">shipping policy</a>.</p>'''),
+        ('payment', 'Payment', '''
+<p>You can pay by card. On eligible orders you can also choose <b>Pay in 4 with Sezzle</b> at checkout, where it is offered.</p>
+<ul>
+<li>Pay in 4 is provided by Sezzle, not by us. It is subject to Sezzle's approval and Sezzle's terms, at <a href="https://legal.sezzle.com/" target="_blank" rel="noopener">legal.sezzle.com</a>.</li>
+<li>Sezzle is the lender and servicer of the plan. We do not set its fees or approve credit, and we do not see or control your payment schedule.</li>
+<li>We get paid for the order up front. Anything about your installments, due dates or fees goes to Sezzle.</li>
+<li>Refunds on a Sezzle order go back through Sezzle. See the <a href="../returns/#sezzle">returns policy</a>.</li>
+</ul>
+<p><b>Can I pay over time?</b> Yes. Pay in 4 interest-free with Sezzle on eligible orders at checkout, subject to approval.</p>'''),
         ('returns', 'Returns and breakage', '''
 <p>Returns, refunds and shipping breakage are covered in our <a href="../returns/">returns policy</a>, which is part of these terms.</p>'''),
         ('warranty', 'Warranty and disclaimer', '''
@@ -134,6 +145,13 @@ RETURNS = {
         ('merch', 'Merch', f'''
 <p>Ritual Merch is printed to order, so we cannot take merch back for size, color or a change of mind. Check sizes before you order.</p>
 <p>If merch arrives with a manufacturing error (wrong item, misprint, flaw) or damaged in shipping, email {MAIL} within {MERCH_DAYS} days of delivery with your order number and a photo, and we will give you store credit for it.</p>'''),
+        ('sezzle', 'Orders paid with Sezzle', '''
+<p>Returns on an order paid with Pay in 4 follow the same rules as any other order.</p>
+<ul>
+<li>Refunds go back to Sezzle. Sezzle then adjusts or refunds your installment plan.</li>
+<li>Questions about your payment schedule, due dates or fees go to Sezzle, not us.</li>
+<li><b>Can I pay over time?</b> Yes. Pay in 4 interest-free with Sezzle on eligible orders at checkout, subject to approval. See our <a href="../terms/#payment">terms</a>.</li>
+</ul>'''),
         ('final', 'Not returnable', '''
 <ul>
 <li>Glass that has been used, or is not in its original packaging and condition.</li>
@@ -146,11 +164,38 @@ RETURNS = {
     ],
 }
 
-DOCS = {'privacy': PRIVACY, 'terms': TERMS, 'returns': RETURNS}
+SHIPPING = {
+    'title': 'Shipping policy',
+    'lede': 'Where your order ships from, how it gets to you, and what to do if it shows up broken.',
+    'sections': [
+        ('from', 'Where it ships from', '''
+<p>Glass ships from one of our three locations: New York, our studio on Maui, Hawaii, or Nevada. Which one depends on where the piece is. Ritual Merch is made to order and ships from our merch store at jeromebakerny.com.</p>'''),
+        ('time', 'Processing time', '''
+<p>Orders ship within 3 to 5 days. Glass is packed for the trip before it goes out. Once it ships, delivery time depends on the carrier; the times shown at checkout are estimates, not promises.</p>'''),
+        ('carriers', 'Carriers and tracking', '''
+<p>We ship with USPS, UPS or DHL, booked through our shipping label service, Shippo. You get a tracking number by email when your order ships. Tracking updates come from the carrier.</p>'''),
+        ('adult', 'Adults 21 and over', '''
+<p>Our glass is for adults 21 and over. We may ask for proof of age, and we may hold or cancel an order we cannot confirm. Every order ships signature required, so plan for someone to be there to sign. Where we ship is your responsibility to check: glass must be legal where you live. See our <a href="../terms/">terms</a>.</p>
+'''),
+        ('where', 'Where we ship', f'''
+<p>We ship across the United States and to Canada. Other countries are by special request: email {MAIL} before you order and we will tell you if we can get it there and what it costs.</p>
+<p>For orders going outside the US, customs duties, import taxes and brokerage fees are the buyer's to pay, and they are not included in your order total. We do not control them and cannot predict them. Check what your country charges before you order.</p>
+'''),
+        ('address', 'Getting the address right', '''
+<p>Check your shipping address before you pay. If you spot a mistake after you order, email us right away with your order number and we will try to fix it before it ships.</p>'''),
+        ('damaged', 'Lost or damaged', f'''
+<p>If your glass arrives broken, we replace it. Keep the box and packing, take photos, and email {MAIL} within {BREAK_DAYS} days of delivery with your order number. Merch that arrives damaged or wrong has its own rules. Both are in our <a href="../returns/">returns policy</a>.</p>
+<p>If tracking shows delivered and you never got it, or it has stopped moving for a long time, email us with your order number and we will chase the carrier.</p>'''),
+        ('contact', 'Questions', f'''
+<div class="box"><p>Anything about a shipment: {MAIL}. Include your order number and we will sort it out.</p></div>'''),
+    ],
+}
+
+DOCS = {'privacy': PRIVACY, 'terms': TERMS, 'returns': RETURNS, 'shipping': SHIPPING}
 
 FOOT_LINKS = lambda up: ('<nav class="sf-policy" aria-label="Policies">'
                          + ''.join(f'<a href="{up}{k}/">{t}</a>' for k, t in
-                                   [('privacy', 'Privacy policy'), ('terms', 'Terms of service'), ('returns', 'Returns and refunds')])
+                                   [('privacy', 'Privacy policy'), ('terms', 'Terms of service'), ('returns', 'Returns and refunds'), ('shipping', 'Shipping policy'), ('contact', 'Contact')])
                          + '</nav>')
 
 
