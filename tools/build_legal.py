@@ -169,20 +169,18 @@ SHIPPING = {
     'lede': 'Where your order ships from, how it gets to you, and what to do if it shows up broken.',
     'sections': [
         ('from', 'Where it ships from', '''
-<p>Glass ships from the studio. Ritual Merch is made to order and ships from our merch store at jeromebakerny.com.</p>
-<!-- TODO David: confirm ship-from city/state for glass and the merch fulfiller's location; no source gave one. -->'''),
+<p>Glass ships from one of our three locations: New York, our studio on Maui, Hawaii, or Nevada. Which one depends on where the piece is. Ritual Merch is made to order and ships from our merch store at jeromebakerny.com.</p>'''),
         ('time', 'Processing time', '''
-<p>Glass is packed for the trip before it goes out. Merch is printed to order, so it takes longer than glass. Delivery times shown at checkout are estimates, not promises.</p>
-<!-- TODO David: add real handling days for glass and production days for merch; no source gave numbers. -->'''),
+<p>Orders ship within 3 to 5 days. Glass is packed for the trip before it goes out. Once it ships, delivery time depends on the carrier; the times shown at checkout are estimates, not promises.</p>'''),
         ('carriers', 'Carriers and tracking', '''
 <p>We ship with USPS, UPS or DHL, booked through our shipping label service, Shippo. You get a tracking number by email when your order ships. Tracking updates come from the carrier.</p>'''),
         ('adult', 'Adults 21 and over', '''
-<p>Our glass is for adults 21 and over. We may ask for proof of age, and we may hold or cancel an order we cannot confirm. Some carriers may ask for an adult signature on delivery. Where we ship is your responsibility to check: glass must be legal where you live. See our <a href="../terms/">terms</a>.</p>
-<!-- TODO David: confirm whether adult signature is required on every glass order. -->'''),
-        ('where', 'Where we ship', '''
-<p>We ship across the United States. International orders are available where the order page offers them.</p>
+<p>Our glass is for adults 21 and over. We may ask for proof of age, and we may hold or cancel an order we cannot confirm. Every order ships signature required, so plan for someone to be there to sign. Where we ship is your responsibility to check: glass must be legal where you live. See our <a href="../terms/">terms</a>.</p>
+'''),
+        ('where', 'Where we ship', f'''
+<p>We ship across the United States and to Canada. Other countries are by special request: email {MAIL} before you order and we will tell you if we can get it there and what it costs.</p>
 <p>For orders going outside the US, customs duties, import taxes and brokerage fees are the buyer's to pay, and they are not included in your order total. We do not control them and cannot predict them. Check what your country charges before you order.</p>
-<!-- TODO David: confirm international shipping is actually offered, and for which countries and for both glass and merch. -->'''),
+'''),
         ('address', 'Getting the address right', '''
 <p>Check your shipping address before you pay. If you spot a mistake after you order, email us right away with your order number and we will try to fix it before it ships.</p>'''),
         ('damaged', 'Lost or damaged', f'''
