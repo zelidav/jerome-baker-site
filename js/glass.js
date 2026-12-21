@@ -410,6 +410,7 @@ const glassBoot = () => {
   };
 
   const benchMouth = () => {
+    if (held) { const c = $('#bSmoke').getBoundingClientRect(), st = stageEl.getBoundingClientRect(); return [held.bowl[0] + st.left - c.left, held.bowl[1] + st.top - c.top]; }
     const c = $('#bSmoke').getBoundingClientRect(), r = bImg.getBoundingClientRect();
     return [r.left - c.left + cur.mouth[0] * r.width, r.top - c.top + cur.mouth[1] * r.height];
   };
@@ -716,10 +717,85 @@ const glassBoot = () => {
 ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" rx="3" fill="#FFF100" stroke="${ink}" stroke-width="3"/></svg>`;
     return el;
   }
+  /* MOCK (test/glass-hit-mock): a hand pipe gets picked up, shrunk into the hand, lit at the bowl, hit from the
+     mouthpiece, then put back. Bowl points and the crew's lips/lighter tips are hand-measured here for the mock;
+     the full version moves them into tools/build_glass.py and tools/build_anim.py. */
+  const BOWL = { 'JBD-C4A961A67688': [.43, .14], 'JBD-F685F0241C9C': [.30, .12] };
+  // per crew member, `hit` frame: [lips, lighter flame tip] as fractions of the frame
+  const GRIP = {
+    torch: [[.91, .29], [.86, .44]], 'lunar-larry': [[.77, .29], [.745, .43]], 'dj-rivets': [[.885, .25], [.78, .45]],
+    beamer: [[.855, .20], [.71, .445]], 'lil-lucky': [[.955, .25], [.89, .43]], 'big-stitch': [[.70, .29], [.885, .40]],
+    gourdo: [[.90, .22], [.92, .27]], 'dr-squint': [[.91, .205], [.95, .29]],
+  };
+  const handPipe = (p) => !!(p && BOWL[p.id] && p.w > p.h);
+  let held = null;   // { g, ember, start, end, bowl } while a piece is in someone's hand
+  const ptIn = (a, q) => { const [w, h] = a.size('hit'); return [a.x - w / 2 + (a.flip ? 1 - q[0] : q[0]) * w, a.feet - h + q[1] * h]; };
+  const tf = (tx, ty, rot, sc, mx, my) => `translate(${tx}px,${ty}px) rotate(${rot}rad) scale(${sc}) translate(${-mx}px,${-my}px)`;
+  function dropHeld() {
+    if (!held) return;
+    held.g.remove(); held.ember.remove();
+    bPiece.style.visibility = '';
+    held = null;
+  }
+  async function putBack() {
+    const h = held;
+    if (!h) return;
+    h.ember.remove();
+    await h.g.animate([{ transform: h.end }, { transform: h.start }], { duration: 480, easing: 'cubic-bezier(.4,0,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+    if (held === h) dropHeld();
+  }
+  async function pickUp(me, CA, st, r, floor) {
+    const H = Math.max(200, Math.min(330, st.height * .5));
+    const slug = CA.cast();
+    actor = new CA.Actor(actLayer(), slug, H);
+    const right = cur.mouth[0] < .5;   // mouthpiece on the left: they stand left of the glass, facing right
+    const f = actor.a.frames.hit, hh = H * f.s, hw = hh * f.w / f.h;
+    const edge = right ? r.left - st.left - hw * .2 : r.right - st.left + hw * .2;
+    const x = Math.max(hw * .55, Math.min(st.width - hw * .55, edge));
+    const exit = right ? -hw * 2 : st.width + hw * 2;
+    spot = { x, feet: floor, floor, hw, lift: 0, exit };
+    actor.at(right ? -hw : st.width + hw, floor);
+    await actor.walk(x, 620);
+    if (me !== run) return;
+    actor.face(right).pose('lean');
+    await wait(160);
+    if (me !== run || !holding) return;
+    // a copy of the piece leaves the bench and shrinks into the hand: mouthpiece on the lips, bowl over the flame
+    const w0 = r.width, h0 = r.height, ox = r.left - st.left, oy = r.top - st.top;
+    const M = [cur.mouth[0] * w0, cur.mouth[1] * h0], B = [BOWL[cur.id][0] * w0, BOWL[cur.id][1] * h0];
+    actor.pose('hit');
+    const [lq] = GRIP[slug] || [[.9, .25]];
+    const L = ptIn(actor, lq);
+    const vP = [B[0] - M[0], B[1] - M[1]];
+    // a hand pipe about a third of the character's height (cartoon-sized, still readable), held out from the lips
+    // and tipped a little down toward the lighter hand, the way you actually hold one
+    const sc = H * .34 / w0;
+    // the pipe image lies flat, so tipping its far end down is a clockwise turn facing right, counterclockwise facing left
+    const tip = 22 * Math.PI / 180, rot = right ? tip : -tip;
+    const g = document.createElement('img');
+    g.src = bImg.currentSrc || bImg.src; g.alt = ''; g.className = 'held-piece';
+    g.style.cssText = `width:${w0}px;height:${h0}px`;
+    const start = tf(ox + M[0], oy + M[1], 0, 1, M[0], M[1]), end = tf(L[0], L[1], rot, sc, M[0], M[1]);
+    g.style.transform = start;
+    layer.appendChild(g);
+    bPiece.style.visibility = 'hidden';
+    // where the bowl ends up: the lit ember sits there
+    const c = Math.cos(rot) * sc, sn = Math.sin(rot) * sc;
+    const bowl = [L[0] + c * vP[0] - sn * vP[1], L[1] + sn * vP[0] + c * vP[1]];
+    const ember = document.createElement('i');
+    ember.className = 'ember';
+    ember.style.cssText = `left:${bowl[0]}px;top:${bowl[1]}px`;
+    held = { g, ember, start, end, bowl };
+    await g.animate([{ transform: start }, { transform: end }], { duration: 560, easing: 'cubic-bezier(.3,.7,.2,1)', fill: 'forwards' }).finished.catch(() => {});
+    if (me !== run || !held) return;
+    layer.appendChild(ember);
+    sound('lighter');
+  }
   function clearActor() {
     run++;
     if (actor) actor.remove();
     if (ladder) ladder.remove();
+    dropHeld();
     actor = ladder = spot = null;
     say.classList.remove('on');
   }
@@ -729,6 +805,7 @@ ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" r
     const me = ++run;
     const st = stageEl.getBoundingClientRect(), r = bImg.getBoundingClientRect();
     const floor = r.bottom - st.top;
+    if (handPipe(cur)) return pickUp(me, CA, st, r, floor);
     const mx = r.left - st.left + cur.mouth[0] * r.width, my = r.top - st.top + cur.mouth[1] * r.height;
     const H = Math.max(150, Math.min(330, r.height * .6));
     actor = new CA.Actor(actLayer(), CA.cast(), H);
@@ -760,7 +837,9 @@ ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" r
     const CA = window.JBCrewAnim;
     if (!actor || !CA) return;
     const me = ++run, a = actor, s = spot;
-    if (took <= .12) { a.feet !== s.floor && await a.hop(s.x - s.hw * .7, s.floor); await a.walk(-s.hw * 2, 700); if (me === run) clearActor(); return; }
+    if (held) putBack();
+    const out = s.exit != null ? s.exit : -s.hw * 2;
+    if (took <= .12) { a.feet !== s.floor && await a.hop(s.x - s.hw * .7, s.floor); await a.walk(out, 700); if (me === run) clearActor(); return; }
     a.pose('exhale');
     const m = a.mouth();
     if (!calm) bSmoke.burst(m[0], m[1], Math.round(40 + took * 130), 1.4 + took * 1.6);
@@ -786,7 +865,7 @@ ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" r
       a.pose('pose');
       await wait(650);
       if (me !== run) return;
-      await a.walk(-s.hw * 2, 900);
+      await a.walk(out, 900);
     }
     if (me !== run) return;
     // fold the ladder and take it away
@@ -848,12 +927,12 @@ ${treads}<rect x="${lx0 - 6}" y="0" width="${rx0 - lx0 + 12}" height="${capH}" r
     hit.classList.remove('on');
     $('#bHitLabel').textContent = 'Hold to take a hit';
     hush('rip');
-    const took = lvl;
+    const took = lvl, wasHeld = !!held;
     if (quiet === true) clearActor();
     else afterHit(took);
     if (took > .12 && quiet !== true) {
       const m = benchMouth();
-      if (!calm) {
+      if (!calm && !wasHeld) {
         // the exhale: a burst, then a column that keeps pouring out the top
         bSmoke.burst(m[0], m[1], Math.round(60 + took * 200), 1.6 + took * 1.8);
         bSmoke.on('exhale', () => benchMouth(), 1.6 + took * 1.6, { size: 30, grow: 1.1, alpha: .55, vy: 2 + took * 1.5, life: 250, spread: 16 });

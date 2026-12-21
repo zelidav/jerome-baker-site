@@ -327,3 +327,9 @@ body.in-shop .crew-layer{opacity:0;pointer-events:none;transition:opacity .4s}
 .pill.bnpl{top:auto;bottom:12px;background:var(--blue,#2A3B8E);color:#FFF100;font-weight:800;letter-spacing:.03em}
 .t-bnpl{display:block;margin-top:2px;font:700 13px var(--body);color:var(--blue,#2A3B8E)}
 .bnpl-line{margin:12px 0 0;padding:10px 12px;border:3px solid var(--ink);background:#FFF100;font-size:14px;line-height:1.4;color:var(--ink)}
+/* MOCK (test/glass-hit-mock): the piece in a crew member's hand, and the lit bowl */
+.held-piece{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;pointer-events:none;filter:drop-shadow(2px 5px 4px rgba(10,10,10,.35))}
+.ember{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#fff6b0 0 18%,#ffb020 35%,rgba(255,80,0,.55) 60%,rgba(255,60,0,0) 72%);
+  mix-blend-mode:screen;animation:ember .22s ease-in-out infinite alternate}
+@keyframes ember{from{transform:scale(.8);opacity:.75}to{transform:scale(1.25);opacity:1}}
