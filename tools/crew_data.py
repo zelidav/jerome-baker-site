@@ -95,6 +95,7 @@ CREW = [
          known="Taking things that aren't nailed down", weakness="Gravity, juice-box straws",
          lines=["Take me to your glassblower.", "Don't mind the beam.", "The cow's fine.", "Flip-flops are universal.", "Hover over something. I dare you."]),
     dict(slug="mama-cobra", img="cobra", name="Mama Cobra", title="Snake charmer, reversed", weird="sway", color="#05B48F",
+         side=dict(q="Mama Cobra got backstage", p="She is hosting the Kottonmouth Kings glass drop.", a="See her KMK page", href="https://kmk.cannacrypted.com/mama-cobra/"),
          ref="spr/cobra.webp", src={'t': 'Jerome Baker box art', 'd': 'Cut straight off the Jerome Baker box art.', 'y': '', 'img': 'spr/cobra.webp', 'box': None}, wear=[7431],
          doing="Playing the flute to charm a garden hose.",
          bio="Spent years getting charmed by guys with flutes. Bought her own flute. Now she charms garden hoses and wears the luchador bucket hat to stay incognito. It is not working.",

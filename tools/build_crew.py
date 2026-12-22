@@ -174,6 +174,16 @@ def who_block(c, up):
 """
 
 
+def side_gig(c):
+    """A crew member's page on a partner site, when they have one."""
+    g = c.get("side")
+    if not g:
+        return ""
+    return (f'<section class="find-cta side-gig pad"><div class="wrap"><p class="display">{e(g["q"])}</p>'
+            f'<p>{e(g["p"])}</p>'
+            f'<a class="btn btn-yellow" href="{e(g["href"])}" rel="noopener">{e(g["a"])}</a></div></section>\n')
+
+
 def match_cta(up, name=None):
     q = f"Is {e(name)} your crew?" if name else "Which one is your crew?"
     return (f'<section class="find-cta pad"><div class="wrap"><p class="display">{q}</p>'
@@ -329,7 +339,7 @@ def crew_page(c, i):
 <form id="talk"><input id="msg" type="text" maxlength="200" placeholder="Say something to {e(c['name'])}" aria-label="Your message" autocomplete="off"><button class="btn btn-yellow" type="submit">Send</button></form>
 <div class="log" id="log" aria-live="polite"></div>
 </div></section>
-{gif_block(c, up)}{match_cta(up, c['name'])}<nav class="crew-nav pad" aria-label="More crew">
+{gif_block(c, up)}{side_gig(c)}{match_cta(up, c['name'])}<nav class="crew-nav pad" aria-label="More crew">
 <a href="../{prev['slug']}/"><img src="{up}assets/crew/{prev['img']}_s.webp" alt="" loading="lazy">← {e(prev['name'])}</a>
 <a href="../">The whole crew</a>
 <a href="../{nxt['slug']}/">{e(nxt['name'])} →<img src="{up}assets/crew/{nxt['img']}_s.webp" alt="" loading="lazy"></a>
