@@ -1,6 +1,6 @@
 /* auction/: the hero show, the lots, the bid box, the fee calculator and the "sell yours" form.
-   PREVIEW: the pieces, names, descriptions and photos are real; the bids, clocks and bid history are samples, and
-   nothing on this page talks to a server.
+   No lots are listed yet: the lots section links to the Snodgrass sale and takes a "tell me" email signup.
+   The bid box is a preview and does not talk to a bidding server.
    The show: closed -> open (curtain) -> b1, b2, b3 (paddles) -> once (gavel up) -> sold (SLAM) -> bam (the sign).
    Tapping the lot or "Sell it again" replays it with sound. Reduced motion gets the finished picture. */
 (() => {
@@ -55,25 +55,12 @@
     $('auAgain').addEventListener('click', () => show(true));
   }
 
-  // ---------- the lots (samples) ----------
+  // ---------- the lots ----------
+  // No lots are listed yet. A lot is { n, id, img, shots, dark, name, f: 'maui' | 'studio', size, bid, bids, left, txt },
+  // with its photos in assets/auction/<img>-<k>.webp. The grid, the lot dialog and the bid box below are built from
+  // this list, and nothing here talks to a bidding server yet, so OPEN stays false until one exists.
   const H = 3600e3, now0 = Date.now();
-  // REAL: id, name, size and description, copied 2026-12-29. Maui Originals (JBD-) come from the JB app's public
-  // gallery, jbcustomer.cannacrypted.com/api/gallery. Studio pieces (SHP-) come from js/glass-data.js, which the site
-  // builds from the jeromebaker.com store. Photos in assets/auction/ come from the same two places.
-  // SAMPLE: bid, bids and left. Every sample bid sits under the piece's real price ($450 for each Maui Original;
-  // $4,000, $1,500, $1,250 and $1,250 for the studio pieces, top to bottom).
-  const MAUI = 'Hand p!pe made by Jason Harris in his Maui studio. Individually designed marbles, fumed and then encased in molten clear glass and folded to create areas of changing iridescence. 1 of 1. Ships from Maui.';
-  const RIG = 'The "Stained Glass" rig by Jerome Baker is a beautiful piece of art that exemplifies the craftsmanship and creativity associated with the brand. Known for its intricate designs and vibrant colors, this rig typically features various glassblowing techniques that create an aesthetic reminiscent of stained glass windows found in churches and cathedrals. 14mm. Handmade in the USA.';
-  const LOTS = [
-    { n: 1, id: 'SHP-8819179192557', img: 'galaxy-gulp', shots: 3, dark: 1, name: 'Galaxy Gulp', f: 'studio', size: '12 in down, 14 in long', bid: 2900, bids: 17, left: 26.4 * H, txt: 'This triple chamber hand-made glass bubbler by Jason Harris features intricate designs and colors, highlighting his artistic skill and attention to detail. 12" down and 14" long. Handmade in the USA.' },
-    { n: 2, id: 'JBD-10B276488F06', img: 'greta', shots: 3, dark: 0, name: 'Jason Harris Maui Original No. 3: Greta', f: 'maui', size: '', bid: 420, bids: 12, left: 3.2 * H, txt: MAUI },
-    { n: 3, id: 'SHP-8948024606957', img: 'dusk-dreamer', shots: 3, dark: 1, name: 'Dusk Dreamer', f: 'studio', size: '18 in stem, 8 in bubbler', bid: 1150, bids: 14, left: 51 * H, txt: 'These hand crafted hammers hankers back to where it all started: Eugene, Oregon. This piece is done in the unique style of calumet you would see at the old Phish and Grateful Dead shows in the early nineties, as glass calumets were starting to take the world by Pacific Northwest storm. Handmade by Jason Harris himself. 18" stem, 8" bubbler. Handmade in the USA.' },
-    { n: 4, id: 'JBD-77B4553719F8', img: 'charlie', shots: 2, dark: 0, name: 'Jason Harris Maui Original No. 6: Charlie', f: 'maui', size: '', bid: 340, bids: 9, left: .61 * H, txt: MAUI },
-    { n: 5, id: 'SHP-8320563609837', img: 'mystique-mirage', shots: 3, dark: 1, name: 'Mystique Mirage', f: 'studio', size: '14mm', bid: 925, bids: 11, left: 74 * H, txt: RIG },
-    { n: 6, id: 'JBD-C4A961A67688', img: 'maui-1', shots: 2, dark: 0, name: 'Jason Harris Maui Original No. 1', f: 'maui', size: '', bid: 380, bids: 10, left: 98 * H, txt: 'Amber ring, opal moon and a dichro stripe that flips color as you turn it. ' + MAUI },
-    { n: 7, id: 'SHP-8948012941549', img: 'iridium-illusion', shots: 3, dark: 1, name: 'Iridium Illusion', f: 'studio', size: '14mm', bid: 850, bids: 8, left: 8.7 * H, txt: RIG },
-    { n: 8, id: 'JBD-01EE914FDD98', img: 'little-lilly', shots: 2, dark: 0, name: 'Jason Harris Maui Original No. 5: Little Lilly', f: 'maui', size: '', bid: 310, bids: 6, left: 30 * H, txt: MAUI },
-  ];
+  const LOTS = [];
   const MATS = ['#7F8FE6', '#FFF100', '#F47A8E', '#5FD9BF'];
   const HANDLES = ['bidder 12', 'bidder 91', 'bidder 03', 'bidder 51'];
   LOTS.forEach((l, i) => { l.end = now0 + l.left; l.mat = MATS[(i + (i >> 2)) % 4]; l.no = String(l.n).padStart(3, '0'); });
@@ -209,6 +196,23 @@
   dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; cur = null; });
   dlg.addEventListener('mousedown', (ev) => { if (ev.target === dlg) { const r = dlg.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dlg.close(); } });
   grid.addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); if (b) open(LOTS[b.dataset.open - 1], 'bid' in b.dataset); });
+
+  // ---------- no lots yet: tell me when the first one goes up ----------
+  const note = $('auNote');
+  if (note) {
+    const e = $('au-note-e'), ok21 = $('au-note-21'), er = $('au-note-err'), bt = note.querySelector('button');
+    note.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (!e.value.trim() || !e.checkValidity()) { er.textContent = 'Add your email.'; e.focus(); return; }
+      if (!ok21.checked) { er.textContent = 'You have to be 21 or older.'; ok21.focus(); return; }
+      er.textContent = ''; bt.disabled = true;
+      fetch('https://jbcustomer.cannacrypted.com/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ lead_type: 'b2c', email: e.value.trim(), age_21: true, interests: ['auction'], source_page: location.origin + location.pathname }) })
+        .then((r) => r.json().catch(() => ({})).then((j) => (r.ok && j.ok ? j : Promise.reject(j.error || r.status))))
+        .then(() => { note.outerHTML = '<div class="au-step" tabindex="-1" role="status" id="auNoted"><p><b class="n">You\'re on the list.</b></p><p>We\'ll email you when the first lot goes up.</p></div>'; $('auNoted').focus(); })
+        .catch((why) => { bt.disabled = false; er.textContent = typeof why === 'string' && why ? why : 'That did not go through. Try again.'; });
+    });
+  }
   tick();
   setInterval(tick, 1000);
 

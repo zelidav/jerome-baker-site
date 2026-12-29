@@ -89,13 +89,16 @@
 
 <section class="au-lots pad" id="lots" aria-labelledby="au-lots-h">
 <div class="wrap">
-<div class="au-top"><h2 id="au-lots-h">On the block.</h2>
-<div class="au-filter" role="group" aria-label="Filter the lots">
-<button type="button" data-f="all" aria-pressed="true">All lots</button>
-<button type="button" data-f="maui" aria-pressed="false">Maui Originals</button>
-<button type="button" data-f="studio" aria-pressed="false">Studio pieces</button></div></div>
-<p class="au-note"><b>COMING UP</b> Bidding isn't open yet. These studio pieces show the kind of glass that goes on the block. Tap one and we'll tell you when the first sale opens.</p>
-<p class="au-note"><a href="../snodgrass/">The Snodgrass Collection.</a> 38 works, sold as one lot. Registered bidders only.</p>
+<div class="au-top"><h2 id="au-lots-h">On the block.</h2></div>
+<a class="au-live" href="../snodgrass/"><b>OPEN NOW</b><span><strong>The Snodgrass Collection.</strong> 38 works, sold as one lot. Registered bidders only.</span><i>See the collection</i></a>
+<div class="au-soon au-bid">
+<h3>Jerome Baker lots</h3>
+<p>The first sale is being put together. Jason checks every piece before it goes up.</p>
+<form id="auNote" novalidate><label for="au-note-e">Leave your email and we'll tell you when the first lot goes up.</label>
+<div class="row"><input id="au-note-e" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com" aria-describedby="au-note-err"><button class="au-bidbtn" type="submit">Tell me</button></div>
+<label class="au-tick"><input type="checkbox" id="au-note-21"><span>I'm 21 or older.</span></label><p class="au-err" id="au-note-err" role="alert"></p></form>
+<p class="au-soon-sell">Have a Baker to sell? <a href="#sell">Send us photos.</a></p>
+</div>
 <div class="au-grid" id="auGrid"></div>
 </div>
 </section>
@@ -113,7 +116,7 @@
 <article class="cx-card" style="--t:-.75deg"><h3>It ships insured</h3><p>Your piece goes out insured, and its certificate goes with it.</p></article>
 </div>
 <p class="au-terms">Subject to Sezzle approval.</p>
-<a class="btn btn-ink" href="#lots">Find one to win</a>
+<a class="btn btn-ink" href="#lots">See what's on the block</a>
 </div>
 </div>
 </section>
