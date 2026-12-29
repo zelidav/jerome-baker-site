@@ -38,6 +38,7 @@
     ['Travel Guide', 'travel/', 'yellow', 'Where to go next.'],
     ['Fix Your Glass', 'fix/', 'yellow', 'Broke it? Show us.'],
     ['The JB Auction', 'auction/', 'blue', 'Real Bakers only.'],
+    ['The Snodgrass Collection', 'snodgrass/', 'yellow', '38 works. One lot.'],
     ['Join the JB Fam', 'join/', 'red', 'First look at every drop.'],
     ['Wholesale', 'wholesale/', 'teal', 'Carry JB in your store.'],
     ['Home', '', 'blue', 'Back to the chaos.'],
