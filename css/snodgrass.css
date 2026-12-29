@@ -186,7 +186,7 @@ a:hover > .sn-open,a:focus-visible > .sn-open{background:#FFF100;color:#0A0A0A}
 .sn-story a{color:#FFF100;text-underline-offset:4px}
 .sn-story a:focus-visible,.sn-vid:focus-visible{outline:3px solid #FFF100;outline-offset:4px}
 .sn-ch-img{margin:0}
-.sn-ch-img a{display:block;position:relative}
+.sn-ch-img > a{display:block;position:relative}
 .sn-ch-img img{display:block;width:100%;height:auto}
 .sn-ch-img figcaption{margin-top:12px;font-size:13px;line-height:1.5;color:#bdbdbd}
 .sn-ch-img figcaption a{color:#e6e6e6}
