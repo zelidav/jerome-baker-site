@@ -1,0 +1,150 @@
+/* fix/: Fix Your Glass. The show is the hero: a piece teeters on a table, somebody from the crew tries to save it,
+   fails, and the sign slams in beside the wreck. js/fix.js runs it. Everything in the scene is sized in cqw of the
+   scene box, so the desktop and phone shows are the same picture at two sizes.
+   The form underneath stays plain and fast: it reuses .reach-form from css/contact.css. */
+@import url("https://fonts.googleapis.com/css2?family=Bangers&display=swap");
+
+.fx-hero{background:var(--red,#DA2342);color:#fff;border-bottom:4px solid var(--ink,#0A0A0A);padding-top:0;padding-bottom:0}
+.fx-hero .wash{position:absolute;inset:0;background:var(--red,#DA2342);mix-blend-mode:multiply;opacity:.88}
+.fx-stage{position:relative;container-type:inline-size;height:clamp(500px,calc(100vh - 150px),740px);height:clamp(500px,calc(100svh - 150px),740px);max-width:1280px;margin:0 auto;--sw:min(58%,118vh - 170px,800px);--fl:9%}
+.fx-stage.shake{animation:fx-shake .45s linear}
+@keyframes fx-shake{0%,100%{translate:0 0}15%{translate:-10px 6px}30%{translate:9px -7px}45%{translate:-7px -4px}60%{translate:6px 5px}80%{translate:-3px 2px}}
+
+/* the floor everything stands on: a halftone strip, not a hard shadow */
+.fx-floor{position:absolute;left:-60vw;right:-60vw;bottom:0;height:19%;background:radial-gradient(circle,#0A0A0A 1.6px,transparent 1.9px) 0 0/9px 9px,#FFF100;border-top:4px solid #0A0A0A}
+
+/* the scene: centre stage until the sign lands, then knocked to the left so nothing is behind the sign */
+.fx-scene{position:absolute;z-index:3;left:0;bottom:var(--fl);width:var(--sw);aspect-ratio:100/84;container-type:size;translate:calc(50cqw - 50%) 0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fx-stage.signed .fx-scene{translate:0 0;transition:translate .38s cubic-bezier(.2,1.35,.4,1)}
+.fx-set{position:absolute;inset:0}
+
+/* the table: drawn, not a picture. Slab, halftone apron, two splayed legs, dot shadow on the floor */
+.fx-table{position:absolute;left:52cqw;bottom:0;width:35cqw;height:24cqw;transform-origin:100% 100%}
+.fx-table b{position:absolute;left:0;right:0;top:0;height:4cqw;background:linear-gradient(#fff,#fff) 4% 28%/34% 14% no-repeat,var(--tc,#05B48F);border:.6cqw solid #0A0A0A;border-radius:1.2cqw;z-index:1}
+.fx-table u{position:absolute;left:3cqw;right:3cqw;top:3.4cqw;height:5cqw;background:radial-gradient(circle,#0A0A0A .42cqw,transparent .48cqw) 0 0/1.5cqw 1.5cqw,var(--tc,#05B48F);border:.6cqw solid #0A0A0A}
+.fx-table i{position:absolute;top:7.8cqw;bottom:0;width:3.4cqw;background:linear-gradient(90deg,var(--tc,#05B48F) 55%,#0A0A0A 55%);border:.6cqw solid #0A0A0A;border-radius:0 0 .8cqw .8cqw}
+.fx-table i:nth-of-type(1){left:4.5cqw;rotate:5deg}
+.fx-table i:nth-of-type(2){right:4.5cqw;rotate:-5deg}
+.fx-dots{position:absolute;bottom:-3cqw;height:5cqw;border-radius:50%;background:radial-gradient(circle,#0A0A0A .5cqw,transparent .56cqw) 0 0/1.3cqw 1.3cqw;pointer-events:none}
+
+/* the piece: two copies of the same cutout, each clipped to one side of a jagged crack. The box has no width,
+   so x is always the middle of the base */
+.fx-piece{position:absolute;left:0;bottom:0;width:0;height:40cqw;transform-origin:50% 100%}
+.fx-piece img{position:absolute;left:0;bottom:0;height:100%;width:auto;max-width:none;margin-left:calc(var(--ar)*-20cqw);filter:drop-shadow(0 0 .25cqw #fff) drop-shadow(0 0 .25cqw #fff)}
+.fx-top{clip-path:polygon(-20% -5%,120% -5%,120% 44%,82% 47.5%,64% 43%,46% 48.5%,29% 44%,13% 47.5%,-20% 45%);transform-origin:50% 23%}
+.fx-bot{clip-path:polygon(-20% 45%,13% 47.5%,29% 44%,46% 48.5%,64% 43%,82% 47.5%,120% 44%,120% 105%,-20% 105%);transform-origin:50% 86%}
+/* the weld: a hot line along the crack while it goes back together */
+.fx-seam{position:absolute;left:-9cqw;width:18cqw;top:41%;height:10%;border-radius:50%;background:radial-gradient(closest-side,#fff,#FFF100 40%,#05B48F 62%,transparent 80%);opacity:0;pointer-events:none}
+.fx-shard{position:absolute;width:4.4cqw;height:4.4cqw;margin:0 0 0 -2.2cqw;background:linear-gradient(135deg,#fff,var(--gc,#9fe6ff) 60%,#2A3B8E);clip-path:polygon(50% 0,100% 80%,10% 100%);pointer-events:none;opacity:0}
+.fx-shard.lie{height:3cqw;opacity:1}
+.fx-flash{position:absolute;width:46cqw;height:46cqw;margin:0 0 -23cqw -23cqw;background:#fff;clip-path:polygon(52% 0,62% 28%,94% 14%,76% 44%,100% 72%,66% 70%,54% 100%,42% 72%,8% 88%,26% 56%,0 24%,38% 30%);opacity:0;pointer-events:none}
+
+/* sound-effect words */
+.fx-word{position:absolute;z-index:6;margin:0;font:400 calc(19cqw*var(--ws,1))/.8 Bangers,Impact,sans-serif;letter-spacing:.02em;color:#FFF100;-webkit-text-stroke:1cqw #0A0A0A;paint-order:stroke fill;filter:drop-shadow(.9cqw .9cqw 0 #DA2342);opacity:0;pointer-events:none;white-space:nowrap}
+.fx-word.teal{color:#05B48F}
+.fx-word.white{color:#fff}
+
+/* the crew: a zero-width anchor at their feet, one image per pose */
+.fx-act{position:absolute;left:0;bottom:0;width:0;height:48cqw;transform-origin:0 100%;z-index:4}
+.fx-act .fx-pose{position:absolute;left:0;bottom:0;width:0;height:100%;transform-origin:0 100%}
+.fx-act img{position:absolute;left:0;bottom:0;width:auto;max-width:none;visibility:hidden}
+.fx-act img.on{visibility:visible}
+.fx-act.sob .fx-pose{animation:fx-sob .5s ease-in-out infinite}
+@keyframes fx-sob{0%,100%{transform:none}50%{transform:translateY(.8cqw) rotate(-1.5deg) scale(1.01,.985)}}
+.fx-tear{position:absolute;width:1.9cqw;height:2.5cqw;margin-left:-.9cqw;background:#7fd8ff;border:.35cqw solid #0A0A0A;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;opacity:0;pointer-events:none}
+.fx-act.sob .fx-tear{animation:fx-tear .95s ease-in var(--d,0s) infinite}
+@keyframes fx-tear{0%{opacity:0;transform:none}12%{opacity:1}35%{transform:translate(calc(var(--dx)*.6),-1cqw)}90%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.fx-puddle{position:absolute;left:-13cqw;width:34cqw;bottom:-2.6cqw;height:5cqw;border-radius:50%;background:linear-gradient(#fff,#fff) 30% 30%/22% 14% no-repeat,#7fd8ff;border:.5cqw solid #0A0A0A;transform:scale(0);z-index:-1}
+.fx-act.sob .fx-puddle{transform:none;transition:transform 2.4s ease-out .3s}
+.fx-say{position:absolute;z-index:7;margin:0;width:max-content;max-width:46cqw;padding:10px 14px;background:#fff;color:#0A0A0A;border:3px solid #0A0A0A;border-radius:16px 16px 16px 3px;font-weight:800;font-size:clamp(14px,3cqw,20px);line-height:1.2;opacity:0;transform:scale(.5);transform-origin:0 100%}
+.fx-say.on{opacity:1;transform:none;transition:opacity .15s,transform .3s cubic-bezier(.2,1.6,.4,1)}
+
+/* BAM: the sign. It has the right half to itself on a desktop and the top of the screen on a phone */
+.fx-card{position:absolute;z-index:7;right:12px;bottom:calc(19% + 10px);width:min(500px,40%);rotate:-3deg;opacity:0;scale:3.2;visibility:hidden}
+.fx-stage.signed .fx-card{opacity:1;scale:1;visibility:visible;transition:scale .28s cubic-bezier(.2,1.7,.4,1),opacity .08s}
+.fx-in{position:relative;padding:clamp(18px,2.4vw,32px) clamp(16px,2.2vw,32px) clamp(20px,2.4vw,32px);background:#FFF100;color:#0A0A0A;border:4px solid #0A0A0A;text-align:center}
+.fx-card::before{content:"";position:absolute;inset:14px -18px -18px 14px;z-index:-1;background:radial-gradient(circle,#0A0A0A 2px,transparent 2.4px) 0 0/10px 10px}
+.fx-card::after{content:"";position:absolute;inset:-60px;z-index:-2;background:repeating-conic-gradient(#fff 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,transparent 55%,#000 56%,transparent 100%);mask:radial-gradient(closest-side,transparent 55%,#000 56%,transparent 100%);opacity:0;border-radius:50%;pointer-events:none}
+.fx-stage.signed .fx-card::after{animation:fx-burst .7s ease-out}
+@keyframes fx-burst{0%{opacity:.95;scale:.5;rotate:0deg}100%{opacity:0;scale:1.5;rotate:20deg}}
+.fx-card .kick{display:inline-block;margin:0 0 10px;padding:6px 10px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.2em;rotate:2deg}
+.fx-card h1{margin:0;font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:clamp(46px,7.4cqw,92px);line-height:.86;letter-spacing:-.03em;color:var(--blue,#2A3B8E);text-shadow:none;-webkit-text-stroke:0}
+.fx-card h1 span{display:inline-block}
+.fx-card h1 > span:last-child{background:var(--red,#DA2342);color:#fff;padding:0 12px;rotate:2deg}
+.fx-card p{margin:14px auto 16px;max-width:34ch;font-weight:700;font-size:clamp(15px,1.4vw,18px);line-height:1.4}
+.fx-card .btn{box-shadow:6px 6px 0 #0A0A0A}
+.fx-ctl{position:absolute;z-index:8;right:12px;bottom:14px;display:flex;gap:8px;rotate:1deg}
+.fx-ctl button{min-width:44px;min-height:44px;padding:8px 14px;border:3px solid #0A0A0A;background:#fff;color:#0A0A0A;font:800 14px var(--display,sans-serif);cursor:pointer}
+.fx-ctl button:hover{background:#0A0A0A;color:#FFF100}
+.fx-ctl button:focus-visible{outline:3px solid #2A3B8E;outline-offset:3px}
+.fx-pause{display:grid;place-items:center}
+.fx-pause::before{content:"";width:12px;height:14px;background:linear-gradient(90deg,currentColor 35%,transparent 35% 65%,currentColor 65%)}
+.fx-pause[aria-pressed="true"]::before{background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+@media (max-width:760px){
+  /* phone: the sign takes the top and the crew play underneath it. The ground sits above the site's fixed buttons and
+     bottom menu, so the wreck is in the clear on the first screen; the show's own buttons are just below the fold */
+  .fx-stage{height:clamp(745px,calc(100vh - 96px),800px);height:clamp(745px,calc(100svh - 96px),800px);--sw:min(100%,440px);--fl:200px}
+  .fx-floor{height:238px}
+  .fx-say{max-width:60cqw}
+  .fx-card{right:auto;left:3%;top:8px;bottom:auto;width:94%;rotate:-2deg}
+  .fx-in{padding:14px 12px 16px}
+  .fx-card .kick{margin-bottom:6px;font-size:11px}
+  .fx-card h1{font-size:clamp(40px,12.5cqw,58px)}
+  .fx-card p{margin:8px auto 10px;font-size:14px;line-height:1.3}
+  .fx-ctl{right:0;bottom:16px}
+}
+@media (max-width:760px) and (max-height:760px){
+  .fx-stage{height:660px}
+  .fx-card p{display:none}
+  .fx-card h1{margin-bottom:12px}
+}
+/* no motion: the finished picture, nothing moving */
+@media (prefers-reduced-motion: reduce){
+  .fx-stage *,.fx-stage,.fx-stage.signed .fx-card::after{animation:none!important;transition:none!important}
+  .fx-act.sob .fx-tear{opacity:1;transform:translate(var(--dx),calc(var(--dy)*var(--p,.4)))}
+  .fx-pause{display:none}
+}
+/* no JavaScript: just the sign */
+@media (scripting:none){.fx-card{opacity:1;scale:1;visibility:visible}.fx-ctl{display:none}}
+
+/* ---------- how it works ---------- */
+.fx-how{background:#FFF100;border-bottom:4px solid #0A0A0A;padding-top:48px;padding-bottom:56px}
+.fx-how h2,.fx-form h2,.fx-more h2{margin:0 0 22px;font-family:var(--display,sans-serif);font-weight:900;font-size:clamp(34px,5vw,60px);line-height:.95;letter-spacing:-.02em;color:#0A0A0A}
+.fx-how .cx-card b{font:700 12px var(--mono,monospace);letter-spacing:.16em;color:var(--red,#DA2342)}
+
+/* ---------- the form: boring on purpose ---------- */
+.fx-form{background:#0A0A0A;color:#fff;padding-top:56px;padding-bottom:64px}
+.fx-form h2{color:#fff}
+.fx-form .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:40px 56px;align-items:start}
+@media (max-width:900px){.fx-form .wrap{grid-template-columns:1fr}}
+.fx-form fieldset{border:0;margin:0 0 18px;padding:0}
+.fx-form legend{padding:0;margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#bdbdbd}
+.fx-chips{display:flex;flex-wrap:wrap;gap:8px}
+.reach-form .fx-chips label{margin:0;position:relative;text-transform:none;letter-spacing:0;font-size:15px;color:#fff}
+.reach-form .fx-chips input{position:absolute;opacity:0;width:100%;height:100%;inset:0;margin:0;padding:0;cursor:pointer}
+.fx-chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid #666;border-radius:999px;font-weight:700}
+.fx-chips input:checked + span{background:#FFF100;border-color:#FFF100;color:#0A0A0A}
+.fx-chips input:focus-visible + span{outline:3px solid #FFF100;outline-offset:2px}
+.fx-photos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.reach-form .fx-photos label{margin:0;position:relative;aspect-ratio:1;display:grid;place-items:center;text-align:center;padding:8px;border:2px dashed #777;background:#1f1f1f center/cover no-repeat;font-size:12px;line-height:1.3;cursor:pointer;overflow:hidden}
+.reach-form .fx-photos input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.fx-photos label.has{border-style:solid;border-color:#05B48F;color:transparent}
+.fx-photos label.has::after{content:"✓";position:absolute;right:6px;top:6px;width:26px;height:26px;display:grid;place-items:center;background:#05B48F;color:#0A0A0A;font-weight:900;border-radius:50%}
+.reach-form label.fx-check{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;line-height:1.4;color:#e6e6e6}
+.reach-form label.fx-check input{width:22px;height:22px;margin:0;padding:0;accent-color:#FFF100}
+.fx-note{margin:0 0 14px;font-size:13px;line-height:1.5;color:#bdbdbd}
+.fx-side{display:grid;gap:22px}
+.fx-torch{position:relative;background:#2A3B8E;border:3px solid #fff;padding:18px;min-height:340px;display:grid;justify-items:center;align-content:start;gap:6px;overflow:hidden}
+.fx-torch img{width:min(240px,70%);height:auto}
+.fx-torch b{font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:26px;color:#FFF100;line-height:1}
+.fx-torch p{margin:0;text-align:center;font-size:14px;line-height:1.45;max-width:30ch}
+.fx-torch .holo-live > img{visibility:hidden}
+.fx-rules{margin:0;padding:0;list-style:none;display:grid;gap:10px;font-size:14px;line-height:1.45;color:#d8d8d8}
+.fx-rules li{padding-left:18px;position:relative}
+.fx-rules li::before{content:"";position:absolute;left:0;top:.5em;width:8px;height:8px;background:#DA2342;rotate:45deg}
+
+/* ---------- more: the pop-up demo and the certify teaser ---------- */
+.fx-more{background:var(--blue,#2A3B8E);color:#fff;border-top:4px solid #0A0A0A;padding-top:48px;padding-bottom:56px}
+.fx-more h2{color:#FFF100}
+.fx-more .cx-card p{color:#2a2a2a}
+.fx-draft{display:inline-block;margin:0 0 10px;padding:4px 8px;background:#0A0A0A;color:#FFF100;font:700 11px var(--mono,monospace);letter-spacing:.12em}

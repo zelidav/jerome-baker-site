@@ -1,0 +1,367 @@
+/* auction/: the JB auction. The hero is a show (curtain, bids, gavel, SOLD!, the sign).
+   Everything under it that takes money or details stays plain. The form reuses .reach-form from css/contact.css. */
+.au-hero{background:#2A3B8E;color:#fff;border-bottom:4px solid #0A0A0A;padding-top:clamp(16px,3vw,32px);padding-bottom:0}
+.au-hero .wash{position:absolute;inset:0;background:#2A3B8E;mix-blend-mode:multiply;opacity:.86}
+.au-stage{position:relative;height:clamp(580px,82vh,800px);max-width:1100px;margin:0 auto}
+.au-stage.shake{animation:au-shake .45s linear}
+@keyframes au-shake{0%,100%{translate:0 0}15%{translate:-10px 8px}30%{translate:9px -8px}45%{translate:-7px -4px}60%{translate:6px 5px}80%{translate:-3px 2px}}
+.au-floor{position:absolute;left:calc(50% - 52vw);right:calc(50% - 52vw);bottom:0;height:20%;background:radial-gradient(circle,#0A0A0A 1.6px,transparent 1.9px) 0 0/9px 9px,#FFF100;border-top:4px solid #0A0A0A}
+.au-spot{position:absolute;left:50%;top:-40px;bottom:12%;width:min(520px,90%);translate:-50% 0;background:radial-gradient(circle,rgba(255,241,0,.6) 1.6px,transparent 2px) 0 0/10px 10px,rgba(18,26,74,.55);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transition:translate .35s ease-out}
+
+/* the curtain: two halves that part, and stay in view at the edges */
+.au-curtain{position:absolute;z-index:9;top:-40px;bottom:-4px;width:52vw;background:radial-gradient(circle,rgba(10,10,10,.45) 1.5px,transparent 1.9px) 0 0/8px 8px,repeating-linear-gradient(90deg,#DA2342 0 34px,#0A0A0A 34px 37px,#b3132f 37px 58px,#DA2342 58px 74px);pointer-events:none;transition:transform .9s cubic-bezier(.6,0,.2,1)}
+.au-curtain.l{left:calc(50% - 51.5vw);border-right:5px solid #0A0A0A}
+.au-curtain.r{right:calc(50% - 51.5vw);border-left:5px solid #0A0A0A}
+.au-stage:not([data-s="closed"]) .au-curtain.l{transform:translateX(-86%)}
+.au-stage:not([data-s="closed"]) .au-curtain.r{transform:translateX(86%)}
+.au-valance{position:absolute;z-index:10;left:calc(50% - 52vw);right:calc(50% - 52vw);top:-40px;height:62px;pointer-events:none;background:radial-gradient(circle at 50% 0,#DA2342 0 52px,#FFF100 52px 57px,#0A0A0A 57px 60px,transparent 60px) 50% 0/112px 62px repeat-x}
+
+/* the lot on its pedestal: a button, tap it to run the sale again */
+.au-lot{position:absolute;z-index:3;left:50%;bottom:8%;height:80%;width:min(220px,40%);translate:-50% 0;padding:0;border:0;background:none;cursor:pointer;color:inherit;-webkit-tap-highlight-color:transparent;transition:translate .35s cubic-bezier(.2,1.4,.4,1)}
+.au-lot > img{position:absolute;left:50%;bottom:17%;height:66%;width:auto;max-width:none;translate:-50% 0;filter:drop-shadow(0 0 7px rgba(255,255,255,.55))}
+.au-ped{position:absolute;left:8%;right:8%;bottom:0;height:18%;background:radial-gradient(circle,rgba(10,10,10,.5) 1.5px,transparent 1.9px) 0 0/8px 8px,#fff;border:4px solid #0A0A0A}
+.au-ped::before{content:"";position:absolute;left:-14px;right:-14px;top:-4px;height:18px;background:#fff;border:4px solid #0A0A0A}
+.au-board{position:absolute;left:50%;top:0;translate:-50% 0;rotate:-2deg;min-width:170px;padding:8px 14px 6px;background:#0A0A0A;border:4px solid #FFF100;color:#FFF100;text-align:center}
+.au-board small{display:block;font:700 12px var(--mono,monospace);letter-spacing:.2em;color:#fff}
+.au-board b{display:block;font:400 48px/1 Bangers,Impact,sans-serif;letter-spacing:.03em}
+.au-board.tick b{animation:au-tick .3s ease-out}
+@keyframes au-tick{0%{scale:1.7}100%{scale:1}}
+.au-tag{position:absolute;z-index:2;left:50%;bottom:36%;translate:-50% 0;rotate:-14deg;padding:4px 14px;background:#DA2342;border:4px solid #0A0A0A;color:#fff;font:400 38px/1.1 Bangers,Impact,sans-serif;letter-spacing:.03em;opacity:0;scale:2.4}
+.au-stage[data-s="bam"] .au-tag{opacity:1;scale:1;transition:scale .25s cubic-bezier(.2,1.6,.4,1) .25s,opacity .05s .25s}
+
+/* Mouthy runs the sale */
+.au-caller{position:absolute;z-index:5;left:2%;bottom:4%;width:clamp(190px,29%,310px)}
+.au-mouth{display:block;width:100%;height:auto;transform-origin:50% 100%}
+.au-stage:is([data-s="open"],[data-s="b1"],[data-s="b2"],[data-s="b3"],[data-s="once"]) .au-mouth{animation:au-yap .26s ease-in-out infinite}
+@keyframes au-yap{0%,100%{rotate:-1.5deg;translate:0 0}50%{rotate:1.5deg;translate:0 -7px}}
+.au-podium{position:absolute;left:4%;right:4%;bottom:-3%;height:38%;display:grid;place-items:center;background:radial-gradient(circle,rgba(10,10,10,.35) 1.5px,transparent 1.9px) 0 0/8px 8px,#05B48F;border:4px solid #0A0A0A}
+.au-podium::before{content:"";position:absolute;left:-16px;right:-16px;top:-4px;height:22px;background:#FFF100;border:4px solid #0A0A0A}
+.au-podium img{width:46%;height:auto;margin-top:18px;rotate:-5deg}
+.au-block{position:absolute;left:66%;bottom:35%;width:30%;height:16px;background:#FDB514;border:4px solid #0A0A0A}
+.au-gavel{position:absolute;z-index:2;left:62%;bottom:37.5%;width:74%;height:auto;overflow:visible;transform-origin:82% 52%;rotate:34deg;transition:rotate .22s ease-out}
+.au-stage[data-s="once"] .au-gavel{rotate:74deg;transition-duration:.6s}
+.au-stage:is([data-s="sold"],[data-s="bam"]) .au-gavel{rotate:0deg;transition:rotate .07s ease-in}
+.au-say{position:absolute;z-index:3;left:52%;bottom:101%;margin:0;width:max-content;max-width:220px;padding:10px 14px;background:#fff;color:#0A0A0A;border:3px solid #0A0A0A;border-radius:16px 16px 16px 3px;font-weight:800;font-size:16px;line-height:1.25;transform-origin:0 100%}
+.au-say.tick{animation:au-say .25s cubic-bezier(.2,1.6,.4,1)}
+@keyframes au-say{0%{scale:.6}100%{scale:1}}
+
+/* the room: they jump up from the front row with a paddle */
+.au-crowd{position:absolute;inset:0;z-index:6;clip-path:inset(-100px -60vw 0);pointer-events:none}
+.au-bidder{position:absolute;left:var(--x);width:var(--w);bottom:0;translate:-50% 0;transform:translateY(130%);transition:transform .32s cubic-bezier(.2,1.5,.4,1)}
+.au-bidder img{display:block;width:100%;height:auto;margin-bottom:-38%}
+.au-paddle{position:absolute;z-index:-1;right:-14%;top:-34px;width:62px;height:62px;display:grid;place-items:center;border-radius:50%;background:#FFF100;border:4px solid #0A0A0A;color:#0A0A0A;font:400 32px/1 Bangers,Impact,sans-serif;rotate:12deg}
+.au-paddle::after{content:"";position:absolute;z-index:-1;left:50%;top:92%;width:12px;height:80px;margin-left:-6px;background:#FDB514;border:4px solid #0A0A0A}
+.au-stage:is([data-s="b1"],[data-s="b2"],[data-s="b3"],[data-s="once"],[data-s="sold"],[data-s="bam"]) [data-b="1"],
+.au-stage:is([data-s="b2"],[data-s="b3"],[data-s="once"],[data-s="sold"],[data-s="bam"]) [data-b="2"],
+.au-stage:is([data-s="b3"],[data-s="once"],[data-s="sold"],[data-s="bam"]) [data-b="3"],
+.au-stage:is([data-s="once"],[data-s="sold"],[data-s="bam"]) [data-b="4"]{transform:none}
+.au-stage[data-s="sold"] .au-bidder img{animation:au-yap .3s ease-in-out 4}
+
+/* sound-effect words */
+.au-word{position:absolute;z-index:11;margin:0;font:400 clamp(64px,13vw,150px)/.8 Bangers,Impact,sans-serif;letter-spacing:.02em;color:#FFF100;-webkit-text-stroke:3px #0A0A0A;paint-order:stroke fill;text-shadow:6px 6px 0 #0A0A0A;opacity:0;scale:.2;pointer-events:none;white-space:nowrap}
+.au-word.bang{left:20%;top:30%;rotate:-12deg;font-size:clamp(44px,8vw,90px)}
+.au-word.sold{left:50%;top:32%;translate:-50% 0;rotate:-6deg;font-size:clamp(110px,24vw,270px);color:#DA2342;-webkit-text-stroke:5px #fff;text-shadow:9px 9px 0 #0A0A0A}
+.au-stage[data-s="sold"] .au-word{animation:au-pop 1.25s cubic-bezier(.2,1.6,.4,1) forwards}
+.au-stage[data-s="sold"] .au-word.sold{animation-delay:.16s}
+@keyframes au-pop{0%{opacity:0;scale:.2}14%{opacity:1;scale:1.15}22%{scale:1}82%{opacity:1;scale:1}100%{opacity:0;scale:1.1}}
+.au-bits{position:absolute;inset:0;z-index:8;pointer-events:none}
+.au-bits i{position:absolute;left:var(--l);top:-30px;width:14px;height:22px;background:var(--c);border:2px solid #0A0A0A;opacity:0}
+.au-stage:is([data-s="sold"],[data-s="bam"]) .au-bits i{animation:au-fall var(--d) linear var(--w) forwards}
+@keyframes au-fall{0%{opacity:1;transform:none}85%{opacity:1}100%{opacity:0;transform:translateY(780px) translateX(var(--dx)) rotate(var(--r))}}
+
+/* BAM: the sign */
+.au-card{position:absolute;z-index:12;left:50%;top:39%;width:min(580px,92%);translate:-50% -50%;rotate:-3deg;opacity:0;scale:3.2;pointer-events:none}
+.au-in{position:relative;padding:clamp(20px,3vw,34px) clamp(18px,3vw,36px) clamp(24px,3vw,36px);background:#FFF100;color:#0A0A0A;border:4px solid #0A0A0A;text-align:center}
+.au-card::before{content:"";position:absolute;inset:14px -18px -18px 14px;z-index:-1;background:radial-gradient(circle,#0A0A0A 2px,transparent 2.4px) 0 0/10px 10px}
+.au-card::after{content:"";position:absolute;inset:-60px;z-index:-2;border-radius:50%;opacity:0;background:repeating-conic-gradient(#fff 0 6deg,transparent 6deg 18deg);-webkit-mask:radial-gradient(closest-side,transparent 55%,#000 56%,transparent 100%);mask:radial-gradient(closest-side,transparent 55%,#000 56%,transparent 100%)}
+.au-stage[data-s="bam"] .au-card{opacity:1;scale:1;pointer-events:auto;transition:scale .28s cubic-bezier(.2,1.7,.4,1),opacity .08s}
+.au-stage[data-s="bam"] .au-card::after{animation:au-burst .7s ease-out}
+@keyframes au-burst{0%{opacity:.95;scale:.5;rotate:0deg}100%{opacity:0;scale:1.5;rotate:20deg}}
+.au-card .kick{display:inline-block;margin:0 0 10px;padding:6px 10px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.16em;rotate:2deg}
+.au-card h1{margin:0;font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:clamp(48px,9vw,96px);line-height:.88;letter-spacing:-.03em;color:#2A3B8E}
+.au-card h1 span{display:inline-block;background:#DA2342;color:#fff;padding:0 12px 4px;rotate:2deg}
+.au-card p{margin:16px auto 18px;max-width:36ch;font-weight:700;font-size:clamp(15px,1.5vw,18px);line-height:1.4}
+.au-cta{display:flex;flex-wrap:wrap;gap:14px;justify-content:center}
+/* the burst on the corner of the sign */
+.au-burst{position:absolute;right:-92px;bottom:-84px;width:220px;height:220px;display:grid;place-items:center;text-align:center;color:#fff;text-decoration:none;rotate:9deg;transition:transform .15s ease}
+.au-burst:hover{transform:scale(1.06) rotate(-4deg)}
+.au-burst i{position:absolute;inset:0;background:#0A0A0A}.au-burst i + i{inset:7px;background:#DA2342}
+.au-burst span{position:relative;width:132px}
+.au-burst b{display:block;font:400 31px/.95 Bangers,Impact,sans-serif;letter-spacing:.02em;color:#FFF100}
+.au-burst small{display:block;margin-top:5px;font:800 14px/1 var(--display,sans-serif)}
+.au-btn-w{background:#fff;color:#0A0A0A;outline:3px solid #0A0A0A;outline-offset:-3px}
+.au-again{position:absolute;z-index:13;right:8px;top:36px;min-height:44px;padding:8px 14px;border:3px solid #0A0A0A;background:#fff;color:#0A0A0A;font:800 14px var(--display,sans-serif);cursor:pointer;rotate:2deg}
+.au-again:hover{background:#0A0A0A;color:#FFF100}
+@media (min-width:900px){
+  .au-stage[data-s="bam"] :is(.au-lot,.au-spot){translate:calc(-50% + min(35vw,410px)) 0}
+  .au-caller{left:-5%}
+  .au-stage[data-s="bam"] .au-card{left:48%}
+  /* the sign would cut the bubble in half, so it slides over to the caller's other side */
+  .au-stage[data-s="bam"] .au-say{left:4%;max-width:180px}
+}
+@media (max-width:1240px) and (min-width:641px){.au-caller{left:0}.au-stage[data-s="bam"] .au-say{opacity:0}}
+@media (max-width:640px){
+  /* phone: the sign takes the top; the caller, the lot and the front row stay in view under it */
+  .au-stage{height:820px}
+  .au-floor{height:15%}
+  .au-spot{left:72%;width:80%;bottom:10%}
+  .au-caller{left:-2%;width:47%;bottom:11%}
+  .au-lot{left:75%;width:42%;height:49%;bottom:9%}
+  .au-lot > img{height:74%}
+  .au-board{top:-8px;left:-46%;min-width:150px}
+  .au-board b{font-size:50px}
+  /* while the sale runs, the whole set stands higher so the action is on the first screen; the sign knocks it down */
+  .au-caller,.au-lot,.au-crowd{transition:transform .3s cubic-bezier(.2,1.4,.4,1)}
+  .au-stage:not([data-s="bam"]) :is(.au-caller,.au-lot,.au-crowd){transform:translateY(-270px)}
+  .au-stage:not([data-s="bam"]) .au-floor{height:calc(15% + 270px)}
+  .au-stage:not([data-s="bam"]) .au-spot{bottom:calc(10% + 270px)}
+  .au-stage:not([data-s="bam"]) .au-again{visibility:hidden}
+  .au-crowd{clip-path:inset(-100px -60vw -280px)}
+  .au-crowd::after{content:"";position:absolute;z-index:1;top:100%;left:-60vw;right:-60vw;height:280px;border-top:4px solid #0A0A0A;background:radial-gradient(circle,rgba(10,10,10,.4) 1.5px,transparent 1.9px) 0 0/8px 8px,#05B48F}
+  .au-stage[data-s="bam"] .au-board{opacity:0}
+  .au-tag{font-size:28px;bottom:42%}
+  .au-say{left:20%;max-width:190px;font-size:15px;bottom:103%}
+  .au-stage[data-s="bam"] .au-say{opacity:0}
+  .au-card{top:25.5%;width:95%}
+  .au-card h1{font-size:clamp(44px,14vw,62px)}
+  .au-card p{margin:12px auto 14px;font-size:15px}
+  .au-card .btn{padding:12px 18px;font-size:16px}
+  .au-in{padding-bottom:40px}
+  .au-burst{right:4%;left:4%;bottom:-32px;width:auto;height:auto;padding:9px 10px;background:#DA2342;border:4px solid #0A0A0A;rotate:2deg}
+  .au-burst i{display:none}
+  .au-burst span{width:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 8px}
+  .au-burst b{font-size:27px;line-height:1}.au-burst small{margin:0}
+  .au-word.sold{top:28%}
+  .au-word.bang{left:4%;top:17%}
+  .au-bidder{width:calc(var(--w)*1.7)}
+  .au-bidder[data-b="1"]{left:14%}.au-bidder[data-b="2"]{left:42%}.au-bidder[data-b="3"]{left:68%}.au-bidder[data-b="4"]{left:90%}
+  .au-paddle{width:46px;height:46px;font-size:24px;top:-26px;right:-4%}
+  .au-again{top:auto;bottom:37%;right:auto;left:5%;z-index:7}
+  .au-valance{top:-14px;height:46px;background-size:84px 46px;background-image:radial-gradient(circle at 50% 0,#DA2342 0 38px,#FFF100 38px 42px,#0A0A0A 42px 44px,transparent 44px)}
+}
+@media (prefers-reduced-motion:reduce){.au-stage,.au-stage *{animation:none!important;transition:none!important}.au-bits{display:none}}
+
+/* ---------- shared section type ---------- */
+:is(.au-lots,.au-how,.au-real,.au-fees,.au-sell,.au-fix) h2{margin:0 0 22px;font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:clamp(36px,5vw,64px);line-height:.95;letter-spacing:-.02em;text-wrap:balance}
+.au-lede{margin:0 0 20px;font-size:17px;line-height:1.5;max-width:56ch}
+
+/* ---------- the lots: plain cards, loud mats ---------- */
+.au-lots{background:#fff;color:#0A0A0A;padding-top:56px;padding-bottom:64px;border-bottom:4px solid #0A0A0A}
+.au-top{display:flex;flex-wrap:wrap;gap:0 32px;align-items:flex-end;justify-content:space-between}
+.au-filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 22px}
+.au-filter button{min-height:44px;padding:8px 14px;border:3px solid #0A0A0A;background:#fff;color:#0A0A0A;font:800 14px var(--body,sans-serif);cursor:pointer}
+.au-filter button[aria-pressed="true"]{background:#0A0A0A;color:#FFF100}
+.au-lots button:focus-visible,.au-dlg :is(button,a):focus-visible{outline:3px solid #2A3B8E;outline-offset:3px}
+.au-note{margin:0 0 26px;padding:12px 16px;border:3px dashed #0A0A0A;background:#FFF9A8;font-size:15px;line-height:1.5;font-weight:600}
+.au-note b{margin-right:6px;padding:3px 8px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.12em}
+.au-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
+@media (max-width:1100px){.au-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.au-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}}
+.au-item{position:relative;display:flex;flex-direction:column;min-width:0;background:#fff;border:3px solid #0A0A0A;box-shadow:6px 6px 0 #0A0A0A}
+.au-item[hidden]{display:none}
+.au-pic{position:relative;z-index:1;display:block;width:100%;padding:16px;border:0;border-bottom:3px solid #0A0A0A;cursor:pointer;background:radial-gradient(circle,rgba(10,10,10,.22) 1.8px,transparent 2.2px) 0 0/10px 10px,var(--mat)}
+.au-photo{width:100%;height:auto;aspect-ratio:1;object-fit:contain;border:3px solid #0A0A0A;transition:transform .2s ease}
+.au-pic:hover .au-photo{transform:rotate(-1.5deg) scale(1.02)}
+.au-sample{position:absolute;left:-3px;top:-3px;z-index:1;padding:6px 9px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.1em}
+/* the holo sticker: a scalloped die-cut (the art), rainbow foil under it, a glare across it.
+   --fx and --fy (-1 to 1) come from the pointer or the phone's tilt; only transforms move. */
+.au-seal{position:relative;display:block;width:100%;aspect-ratio:1;isolation:isolate}
+.au-seal img{position:relative;z-index:1;display:block;width:100%;height:100%;border:0}
+.au-seal i{position:absolute;inset:5.5%;border-radius:50%;overflow:hidden}
+.au-seal .foil{background:#cfd6e6}
+.au-seal .foil::before{content:"";position:absolute;inset:-60%;background:
+  repeating-conic-gradient(rgba(255,255,255,.55) 0 2deg,transparent 2deg 9deg),
+  conic-gradient(#ff5fa2,#ffd84d,#6dffb0,#4fd8ff,#a884ff,#ff5fa2,#ffd84d,#6dffb0,#4fd8ff,#a884ff,#ff5fa2);
+  transform:translate(calc(var(--fx,0)*14%),calc(var(--fy,0)*14%)) rotate(calc(var(--fx,0)*110deg + var(--fy,0)*60deg));animation:au-foil 14s linear infinite}
+.au-seal .glare{z-index:2;mix-blend-mode:hard-light;opacity:.62}
+.au-seal .glare::before{content:"";position:absolute;inset:-70%;background:linear-gradient(115deg,transparent 34%,rgba(255,80,170,.55) 41%,rgba(255,236,90,.6) 45%,rgba(255,255,255,.95) 50%,rgba(90,255,200,.6) 55%,rgba(90,150,255,.55) 59%,transparent 66%);transform:translate(calc(var(--fx,0)*38%),calc(var(--fy,0)*24%));animation:au-glare 5s ease-in-out infinite alternate}
+@keyframes au-foil{to{rotate:360deg}}
+@keyframes au-glare{from{translate:-22% -8%}to{translate:22% 8%}}
+.still .au-seal i::before{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){.au-seal i::before{animation:none!important}}
+.au-pic .au-seal{position:absolute;right:-10px;bottom:-26px;width:112px;rotate:10deg;pointer-events:none}
+.au-info{display:flex;flex-direction:column;flex:1;gap:8px;padding:14px 14px 16px}
+.au-era{align-self:flex-start;padding:3px 7px;background:#2A3B8E;color:#fff;font:700 12px var(--mono,monospace);letter-spacing:.04em}
+.au-era.rare{background:#FFF100;color:#0A0A0A}
+.au-info h3{margin:0;font-family:var(--display,sans-serif);font-weight:900;font-size:19px;line-height:1.15;flex:1}
+.au-nums{display:grid;grid-template-columns:1fr auto;gap:0 10px;margin:0;font-size:13px}
+.au-nums dt{color:#555}.au-nums dd{margin:0;grid-row:2;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.au-nums dd.au-time{font-size:15px;align-self:center}
+.au-time.hot{color:#C01734}
+.au-bidbtn{min-height:48px;border:3px solid #0A0A0A;background:#DA2342;color:#fff;font:800 16px var(--display,sans-serif);cursor:pointer}
+.au-bidbtn:hover{background:#0A0A0A;color:#FFF100}
+.au-bidbtn:disabled{background:#ddd;color:#444;cursor:default}
+@media (max-width:480px){
+  .au-pic{padding:10px}
+  .au-info{padding:12px 10px}
+  .au-info h3{font-size:16px}
+  .au-nums{grid-template-columns:1fr}.au-nums dd{grid-row:auto;margin-bottom:4px}
+  .au-pic .au-seal{width:80px;right:-6px;bottom:-10px}
+}
+
+/* ---------- one lot, up close ---------- */
+.au-dlg{width:min(1000px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 24px);padding:0;border:4px solid #0A0A0A;background:#fff;color:#0A0A0A;overflow:auto;overscroll-behavior:contain;font-family:var(--body,sans-serif)}
+.au-dlg::backdrop{background:radial-gradient(circle,rgba(10,10,10,.6) 1.6px,transparent 2px) 0 0/8px 8px,rgba(42,59,142,.8)}
+.au-x{position:sticky;z-index:3;top:10px;display:block;margin:10px 10px -54px auto;width:44px;height:44px;border:3px solid #0A0A0A;border-radius:50%;background:#fff;color:#0A0A0A;font:900 22px/1 sans-serif;cursor:pointer}
+.au-dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr)}
+.au-dpic{padding:48px 18px 20px;background:radial-gradient(circle,rgba(10,10,10,.22) 1.8px,transparent 2.2px) 0 0/10px 10px,var(--mat);border-right:4px solid #0A0A0A;position:relative}
+.au-gal{position:sticky;top:20px}
+.au-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;background:#fff;border:3px solid #0A0A0A}
+.au-track.dark{background:#000}
+.au-track::-webkit-scrollbar{display:none}
+.au-track:focus-visible{outline:3px solid #2A3B8E;outline-offset:3px}
+.au-track img{flex:0 0 100%;width:100%;height:auto;aspect-ratio:1;object-fit:contain;scroll-snap-align:start}
+.au-thumbs{display:flex;gap:8px;margin-top:10px}
+.au-thumbs button{width:76px;padding:0;border:3px solid #0A0A0A;background:#fff;cursor:pointer}
+.au-thumbs button[aria-pressed="true"]{outline:4px solid #FFF100;box-shadow:0 0 0 7px #0A0A0A}
+.au-thumbs button:focus-visible{outline:4px solid #2A3B8E}
+.au-thumbs img{width:100%;height:auto;aspect-ratio:1;object-fit:contain}
+.au-valid{display:grid;grid-template-columns:210px 1fr;gap:16px;align-items:center;margin-top:20px}
+.au-valid h3{margin-top:0}.au-valid p{margin:0;font-size:15px;line-height:1.5}
+.au-hs{position:relative;width:210px;height:210px}
+.au-hs.holo-live .au-seal{visibility:hidden}
+.au-dbody{padding:24px 66px 28px 26px}
+.au-dbody h2{margin:10px 56px 8px 0;font-family:var(--display,sans-serif);font-weight:900;font-size:30px;line-height:1.05}
+.au-dbody > p{margin:0 0 16px;font-size:15px;line-height:1.5}
+.au-dbody h3{margin:22px 0 8px;font-family:var(--display,sans-serif);font-weight:900;font-size:17px}
+.au-dbody .au-nums{padding:12px 0;border-block:3px solid #0A0A0A;margin-bottom:16px}
+.au-dbody .au-nums dd{font-size:28px}.au-dbody .au-nums dd.au-time{font-size:18px}
+.au-bid label{display:block;font-weight:800;font-size:15px}
+.au-bid .row{display:flex;gap:8px;margin:6px 0 8px}
+.au-money{flex:1;min-width:0;display:flex;align-items:center;border:3px solid #0A0A0A;padding-left:12px;font-weight:900;font-size:20px}
+.au-money:focus-within{outline:3px solid #2A3B8E;outline-offset:2px}
+.au-money input{width:100%;min-width:0;min-height:48px;border:0;outline:0;background:none;color:#0A0A0A;padding:0 8px;font:900 20px var(--body,sans-serif)}
+.au-bid .au-bidbtn{padding:0 20px}
+.au-dbody > .au-pay{margin:14px 0 0;padding:12px 14px;background:#05B48F;border:3px solid #0A0A0A;font-size:14px;font-weight:600}
+.au-pay b{display:block;font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:19px}
+.au-split{padding:7px 8px;background:#05B48F;font-weight:800;font-size:13px;line-height:1.2;text-align:center}
+.au-quick{display:flex;flex-wrap:wrap;gap:8px}
+.au-quick button,.au-plain{min-height:44px;padding:6px 14px;border:2px solid #0A0A0A;background:#fff;color:#0A0A0A;font:800 14px var(--body,sans-serif);cursor:pointer}
+.au-err{margin:8px 0;color:#C01734;font-weight:800;font-size:14px}.au-err:empty{display:none}
+.au-step{padding:16px;border:3px solid #0A0A0A;background:#FFF9A8}
+.au-step p{margin:0 0 12px;font-size:16px;line-height:1.45}.au-step p:last-child{margin:0}
+.au-step b.n{display:block;font-size:30px;line-height:1.1}
+.au-step .row{display:flex;flex-wrap:wrap;gap:8px}
+.au-prov{margin:0;border:3px solid #0A0A0A;padding:4px 14px;font-size:14px;line-height:1.4}
+.au-prov div{display:grid;grid-template-columns:120px 1fr;gap:10px;padding:9px 0}
+.au-prov div + div{border-top:1px solid #bbb}
+.au-prov dt{color:#555}.au-prov dd{margin:0;font-weight:700}
+.au-hist{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.au-hist td{padding:8px 0;border-top:1px solid #bbb}.au-hist td:nth-child(2){font-weight:800}.au-hist td:last-child{text-align:right;color:#555}
+@media (max-width:760px){
+  .au-dgrid{grid-template-columns:1fr}
+  .au-dpic{min-height:0;border-right:0;border-bottom:4px solid #0A0A0A;padding:40px 14px 14px}
+  .au-gal{position:static}.au-thumbs button{width:64px}
+  .au-valid{grid-template-columns:150px 1fr}.au-hs{width:150px;height:150px}
+  .au-dbody{padding:18px 16px 24px}.au-dbody h2{font-size:25px;margin-right:0}
+}
+
+/* ---------- win now, pay over time ---------- */
+.au-later{position:relative;background-color:#05B48F;background-image:radial-gradient(circle,rgba(10,10,10,.2) 1.8px,transparent 2.2px);background-size:11px 11px;color:#0A0A0A;border-bottom:4px solid #0A0A0A;padding-top:60px;padding-bottom:60px;overflow:hidden}
+.au-later .wrap{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1.5fr);gap:32px 56px;align-items:end}
+.au-later h2{margin:0 0 20px;font:400 clamp(64px,10.5vw,160px)/.86 Bangers,Impact,sans-serif;letter-spacing:.01em;color:#FFF100;-webkit-text-stroke:clamp(5px,.7vw,9px) #0A0A0A;paint-order:stroke fill;text-shadow:7px 7px 0 #DA2342;rotate:-2deg;transform-origin:0 100%}
+.au-later h2 span{display:block}
+.au-later .au-lede{font-weight:700;font-size:19px;margin-bottom:24px}
+.au-later .cx-grid{grid-template-columns:repeat(auto-fit,minmax(190px,1fr))}
+.au-later .cx-card{position:relative}
+.au-terms{margin:22px 0 18px;font-weight:700;font-size:15px}
+.au-lucky{align-self:end;margin-bottom:-60px}
+.au-lucky img{display:block;width:auto;max-width:100%;max-height:520px;margin:0 auto}
+.au-lucky p{position:relative;margin:0 0 14px;padding:14px 16px;background:#fff;border:3px solid #0A0A0A;border-radius:18px 18px 18px 3px;font-weight:800;font-size:18px;line-height:1.3;rotate:-2deg}
+@media (max-width:820px){
+  .au-later .wrap{grid-template-columns:minmax(0,1fr)}
+  .au-lucky{order:2;margin-bottom:-60px;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+  .au-lucky img{max-height:260px}
+}
+
+/* ---------- how it works ---------- */
+.au-how{background:#FFF100;color:#0A0A0A;border-bottom:4px solid #0A0A0A;padding-top:48px;padding-bottom:60px}
+.au-how .cx-grid{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.au-how .cx-card{position:relative}
+.au-how .cx-card b{font:700 12px var(--mono,monospace);letter-spacing:.16em;color:#C01734}
+
+/* ---------- is it real ---------- */
+.au-real{background:#2A3B8E;color:#fff;border-bottom:4px solid #0A0A0A;padding-top:60px;padding-bottom:68px}
+.au-real .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.95fr);gap:36px 44px;align-items:center}
+@media (max-width:1100px){.au-real .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}.au-cert{grid-column:1/-1;max-width:460px;justify-self:center}}
+@media (max-width:760px){.au-real .wrap{grid-template-columns:minmax(0,1fr)}.au-check{order:-1}}
+.au-real h2{color:#FFF100}
+.au-doc{position:relative;display:grid;justify-items:center;gap:6px;text-align:center}
+.au-doc .holo-box{width:min(320px,100%);aspect-ratio:1}
+.au-doc .holo-live > .au-seal{visibility:hidden}
+.au-doc > img{width:auto;height:190px;margin-top:4px}
+.au-doc b{font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:26px;line-height:1.05;color:#FFF100}
+.au-doc p{margin:0;font-size:15px;line-height:1.45;max-width:30ch}
+.au-look{margin:0;display:grid;gap:14px}
+.au-look dt{font-family:var(--display,sans-serif);font-weight:900;font-size:20px;line-height:1.2}
+.au-look dd{margin:2px 0 0;font-size:16px;line-height:1.5;color:#fff}
+.au-cert-in{position:relative;rotate:2deg;padding:24px 22px 18px;background:#fff;color:#0A0A0A;border:4px solid #0A0A0A;outline:3px solid #DA2342;outline-offset:-14px;text-align:center}
+.au-cert-in > img{width:84px;height:auto;margin:6px auto 8px}
+.au-cert h3{margin:0 0 12px;font-family:var(--display,sans-serif);font-weight:900;font-size:22px;line-height:1.1}
+.au-cert dl{margin:0 8px 8px;font-size:13px;text-align:left}
+.au-cert dl div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid #bbb}
+.au-cert dt{color:#555}.au-cert dd{margin:0;font-weight:800}
+.au-cert > p{margin:22px 0 0;font-size:15px;line-height:1.5}
+.au-stamp{position:absolute;right:-12px;top:-14px;padding:5px 10px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.14em;rotate:4deg}
+
+/* ---------- fees ---------- */
+.au-fees{background:#fff;color:#0A0A0A;padding-top:60px;padding-bottom:64px}
+.au-fees .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:36px 56px;align-items:start}
+@media (max-width:900px){.au-fees .wrap{grid-template-columns:minmax(0,1fr)}}
+.au-big{margin:0 0 14px;font-weight:700;font-size:20px;line-height:1.3}
+.au-big b{font-family:var(--display,sans-serif);font-weight:900;font-size:clamp(40px,5vw,60px);line-height:1;color:#DA2342;letter-spacing:-.02em}
+.au-calc{padding:16px 18px;border:3px solid #0A0A0A;background:#FFF100}
+.au-calc label{display:block;font-weight:800;font-size:15px;margin-bottom:6px}
+.au-calc div{display:flex;align-items:center;background:#fff;border:3px solid #0A0A0A;padding-left:12px;font-weight:900;font-size:22px}
+.au-calc div:focus-within{outline:3px solid #2A3B8E;outline-offset:2px}
+.au-calc input{width:100%;min-width:0;min-height:48px;border:0;outline:0;background:none;color:#0A0A0A;padding:0 8px;font:900 22px var(--body,sans-serif)}
+.au-calc output{display:block;margin-top:12px;font-weight:700;font-size:16px;line-height:1.45}
+.au-tablewrap table{width:100%;border-collapse:collapse;border:3px solid #0A0A0A;font-size:clamp(14px,1.4vw,18px);font-variant-numeric:tabular-nums}
+.au-tablewrap caption{text-align:left;font-weight:800;font-size:15px;padding-bottom:8px}
+.au-tablewrap :is(th,td){padding:14px clamp(7px,1.2vw,16px);text-align:left;border-top:2px solid #0A0A0A}
+.au-tablewrap thead th{background:#0A0A0A;color:#fff;font-size:14px;line-height:1.2}
+.au-tablewrap thead th:nth-child(3){color:#FFF100}
+.au-tablewrap tbody th{font-weight:900}
+.au-tablewrap tbody td:nth-child(3){background:#FFF100;font-weight:900}
+.au-tablewrap tbody td:nth-child(4){font-weight:700;color:#056B55}
+.au-fine{margin:14px 0 0;font-size:14px;line-height:1.5;color:#444}
+
+/* ---------- sell yours: boring on purpose ---------- */
+.au-sell{background:#0A0A0A;color:#fff;padding-top:60px;padding-bottom:68px}
+.au-sell .wrap{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 56px;align-items:start}
+@media (max-width:900px){.au-sell .wrap{grid-template-columns:minmax(0,1fr)}}
+.au-sell fieldset{border:0;margin:0 0 18px;padding:0;min-width:0}
+.au-sell legend{padding:0;margin:0 0 8px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#bdbdbd}
+.reach-form .au-chips{display:flex;flex-wrap:wrap;gap:8px}
+.reach-form .au-chips label{margin:0;position:relative;text-transform:none;letter-spacing:0;font-size:15px;color:#fff}
+.reach-form .au-chips input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.au-chips span{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid #666;border-radius:999px;font-weight:700}
+.au-chips input:checked + span{background:#FFF100;border-color:#FFF100;color:#0A0A0A}
+.au-chips input:focus-visible + span,.au-add:focus-within{outline:3px solid #FFF100;outline-offset:2px}
+.au-photos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.au-photos{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.au-shot{position:relative;aspect-ratio:1;background:#1f1f1f;border:2px solid #05B48F}
+.au-shot img{width:100%;height:100%;object-fit:cover}
+.au-shot button{position:absolute;right:0;top:0;width:44px;height:44px;border:0;background:#0A0A0A;color:#fff;font:900 20px/1 sans-serif;cursor:pointer}
+.reach-form .au-add{position:relative;aspect-ratio:1;margin:0;display:grid;place-items:center;text-align:center;padding:8px;border:2px dashed #777;background:#1f1f1f;color:#fff;font-size:13px;letter-spacing:0;text-transform:none;cursor:pointer}
+.reach-form .au-add input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.au-add[hidden]{display:none!important}
+.au-hint{margin:8px 0 0;font-size:14px;line-height:1.45;color:#bdbdbd}
+.reach-form label.au-tick{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;text-transform:none;letter-spacing:0;font-size:14px;font-weight:600;line-height:1.4;color:#e6e6e6}
+.reach-form label.au-tick input{width:22px;height:22px;margin:0;padding:0;accent-color:#FFF100}
+.au-side h3{margin:0 0 14px;font-family:var(--display,sans-serif);font-weight:900;font-size:24px;color:#FFF100}
+.au-side ul{margin:0 0 28px;padding:0;list-style:none;display:grid;gap:12px;font-size:16px;line-height:1.5}
+.au-side li{position:relative;padding-left:20px}
+.au-side li::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;background:#DA2342;rotate:45deg}
+.au-side a{color:#FFF100}
+.au-tbd{padding:14px 16px;border:2px dashed #FFF100}
+.au-tbd b{font:700 12px var(--mono,monospace);letter-spacing:.1em;color:#FFF100}
+.au-tbd p{margin:8px 0 0;font-size:14px;line-height:1.5;color:#d8d8d8}
+
+/* ---------- over to the repair page ---------- */
+.au-fix{background:#DA2342;color:#fff;border-top:4px solid #0A0A0A;padding-top:44px;padding-bottom:44px}
+.au-fix .wrap{display:flex;gap:28px 48px;align-items:center;justify-content:center}
+.au-fix img{width:clamp(120px,20vw,220px);height:auto;rotate:-5deg}
+.au-fix h2{margin-bottom:12px}
+.au-fix p{margin:0 0 20px;max-width:44ch;font-size:17px;line-height:1.5;font-weight:600}
+@media (max-width:520px){.au-fix .wrap{gap:16px}.au-fix .btn{font-size:16px;padding:12px 16px}}
