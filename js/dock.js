@@ -36,11 +36,25 @@
     ['The Hot Shop', 'comics/', 'red', 'The comic. 21+.'],
     ['The Story', 'story/', 'white', 'Since 1991.'],
     ['Travel Guide', 'travel/', 'yellow', 'Where to go next.'],
+    ['Fix Your Glass', 'fix/', 'yellow', 'Broke it? Show us.'],
+    ['The JB Auction', 'auction/', 'blue', 'Real Bakers only.'],
     ['Join the JB Fam', 'join/', 'red', 'First look at every drop.'],
     ['Wholesale', 'wholesale/', 'teal', 'Carry JB in your store.'],
     ['Home', '', 'blue', 'Back to the chaos.'],
   ];
   const href = (h) => base + h || './';
+
+  // The Fix Your Glass pop-up: story pages only (never the shop, glass or sign-up pages), once a session,
+  // and not in the first 45 seconds. js/fixpop.js carries its own styles and its own once-a-session check.
+  if (/^\/(crew|story|comics|travel)?(\/|$)/.test(location.pathname.replace(/^\/jerome-baker-site/, '')) || location.pathname === '/') {
+    setTimeout(() => {
+      if (document.hidden || document.querySelector('dialog[open]')) return;
+      const sc = document.createElement('script');
+      sc.src = base + 'js/fixpop.js';
+      sc.onload = () => window.JBFixPop && window.JBFixPop.show();
+      document.head.appendChild(sc);
+    }, 45e3);
+  }
 
   const dock = document.createElement('nav');
   dock.className = 'dock';

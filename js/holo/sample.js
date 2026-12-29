@@ -81,6 +81,18 @@
     host: collage.closest('.hero') || collage, anchor: collage.closest('.hero') ? collage : null, hint: phone ? 'Grab it anywhere to twist and curl.' : 'Grab the box. Double-tap to crumple it.',
     opts: { preset: 'jb-poster', clothImage: base + 'assets/img/box.webp' },
   });
+  // fix/: Torch, the one who does the repairs, is a holo sticker beside the form
+  const fxBox = document.querySelector('.fx-torch .holo-box');
+  if (fxBox) spots.push({
+    host: fxBox.closest('.fx-torch'), anchor: fxBox, hint: phone ? 'Grab him anywhere to twist and curl.' : 'Twist him. Double-tap to crumple.',
+    opts: { preset: 'jb-sticker', clothImage: base + 'assets/crew/lion.webp', dieCut: true },
+  });
+  // auction/: the "Validated by Jason" sticker beside "Is it a real Baker?" (the lot view has its own, in views below)
+  const auBox = document.querySelector('.au-doc .holo-box');
+  if (auBox) spots.push({
+    host: auBox.closest('.au-real'), anchor: auBox, hint: phone ? 'Grab it anywhere to twist and curl.' : 'Twist it. Double-tap to crumple.',
+    opts: { preset: 'jb-sticker', clothImage: base + 'assets/auction/seal.webp', dieCut: true },
+  });
   // on a crew page the sticker gets its own section, right after the GIF one (the hero stays the art, so it can still turn real)
   const crewImg = document.querySelector('.cp-hero .art img');
   const gif = document.querySelector('section.gif');
@@ -363,6 +375,10 @@
       hint: phone ? 'Grab it anywhere to twist and curl.' : 'Grab the polo. ⤢ to spin it.', scene: snatch,
       opts: { preset: 'jb-fabric', dieCut: true, pokeOnEnter: false, crumpleOnDoubleTap: false, snapBack: false,
         hang: { pins: [[.27, .1], [.73, .1]], wind: 3.5, gravity: 9 } } },
+    // auction/: the "Validated by Jason" sticker in one lot's view
+    { dlg: '#auDlg', name: '#auDlgName', test: /./, host: '.au-hs', img: '.au-hs img',
+      src: () => ({ src: base + 'assets/auction/seal.webp' }), hint: '',
+      opts: { preset: 'jb-sticker', dieCut: true } },
   ].filter((v) => document.querySelector(v.dlg));
   if (!spots.length && !views.length) return;
 
