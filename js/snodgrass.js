@@ -51,7 +51,7 @@
     ev.preventDefault();
     const err = form.querySelector('.reach-err'), ok = form.querySelector('.reach-thanks');
     const fail = (id, m) => { err.textContent = m; $(id).focus(); };
-    const need = [['sn-name', 'Add your name.'], ['sn-email', 'Add an email so we can send you the bidding date and terms.'], ['sn-phone', 'Add a phone number.'], ['sn-loc', 'Add your city and state or country.']];
+    const need = [['sn-name', 'Add your name.'], ['sn-email', 'Add an email so we can send you the terms and how to bid.'], ['sn-phone', 'Add a phone number.'], ['sn-loc', 'Add your city and state or country.']];
     for (const [id, msg] of need) if (!$(id).value.trim() || !$(id).checkValidity()) return fail(id, msg);
     if (!$('sn-reserve').checked) return fail('sn-reserve', 'Tick the box about the one lot and the reserve.');
     if (!$('sn-age').checked) return fail('sn-age', 'Tick the box to confirm you are 21 or older.');
@@ -66,7 +66,7 @@
       lot: 'The Snodgrass Collection', reserve_ok: '1', age_21: '1',
     }, []).then((r) => {
       [...form.children].forEach((x) => (x.hidden = x !== ok));
-      if (r.ref) ok.textContent = `You're registered. Your number is ${r.ref}. We review every registration and email you the bidding date and terms.`;
+      if (r.ref) ok.textContent = `You're registered. Your number is ${r.ref}. We review every registration and email you the terms and how to bid.`;
       ok.focus({ preventScroll: true });
       ok.scrollIntoView({ block: 'center' });
     }).catch((why) => {
@@ -76,3 +76,16 @@
     });
   });
 })();
+
+// Story videos: nothing loads from YouTube until a card is pressed.
+document.querySelectorAll('.sn-vid[data-yt]').forEach((b) => {
+  b.addEventListener('click', () => {
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(b.dataset.yt) + '?autoplay=1&rel=0';
+    f.title = b.querySelector('b').textContent;
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+    f.allowFullscreen = true;
+    b.replaceWith(f);
+    f.focus();
+  });
+});
