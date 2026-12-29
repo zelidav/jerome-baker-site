@@ -234,7 +234,7 @@
   const calc = () => {
     const raw = cin.value.replace(/[$,\s]/g, ''), v = Number(raw);
     if (!raw || !(v > 0)) { cout.textContent = 'Type what you think it will sell for.'; return; }
-    const jb = Math.round(v * 10 + 1000) / 100, eb = Math.round(v * 13.6 + 40) / 100, d = eb - jb;
+    const jb = Math.round(v * 10) / 100, eb = Math.round(v * 13.6 + 40) / 100, d = eb - jb;
     cout.textContent = `JB takes ${usd(jb, 1)}. eBay takes ${usd(eb, 1)}. ` + (jb >= v ? 'That one is too small to be worth selling here.' : `You walk away with ${usd(v - jb, 1)}` + (d >= .005 ? `, which is ${usd(d, 1)} more. Shipping is separate on both.` : d <= -.005 ? `, which is ${usd(-d, 1)} less, with Jason's check included. Shipping is separate on both.` : ', the same either way.'));
   };
   cin.addEventListener('input', calc);
