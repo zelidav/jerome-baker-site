@@ -433,19 +433,23 @@
   form.addEventListener('submit', (ev) => {
     ev.preventDefault();
     const err = form.querySelector('.reach-err');
-    const need = [['fx-name', 'Add your name.'], ['fx-email', 'Add an email so we can send the quote.'], ['fx-zip', 'Add your ZIP code.']];
+    const need = [['fx-name', 'Add your name.'], ['fx-email', 'Add an email so we can send the quote.'], ['fx-phone', 'Add a phone number.'], ['fx-street', 'Add your street address.'], ['fx-city', 'Add your city.'], ['fx-state', 'Add your state.'], ['fx-zip', 'Add your ZIP code.']];
     for (const [id, msg] of need) {
       const el = document.getElementById(id);
       if (!el.value.trim() || !el.checkValidity()) { err.textContent = msg; el.focus(); return; }
     }
     if (!form.querySelector('[name=damage]:checked')) { err.textContent = 'Pick what broke.'; document.getElementById('fx-d-joint').focus(); return; }
     if (!document.getElementById('fx-clean').checked) { err.textContent = 'Tick the box about washing it out.'; document.getElementById('fx-clean').focus(); return; }
+    if (!document.getElementById('fx-p1').files[0] || !document.getElementById('fx-p2').files[0]) { err.textContent = 'Add the first two photos.'; document.getElementById('fx-p1').focus(); return; }
+    if (!document.getElementById('fx-terms').checked) { err.textContent = 'Tick the box about the repair terms.'; document.getElementById('fx-terms').focus(); return; }
+    if (!document.getElementById('fx-risk').checked) { err.textContent = 'Tick the box about the risks.'; document.getElementById('fx-risk').focus(); return; }
     err.textContent = '';
     if (form.elements._honey.value) return;
     const v = (n) => String((form.elements[n] && form.elements[n].value) || '').trim();
     const btn = form.querySelector('button[type=submit]'), label = btn.textContent;
     const fields = {
-      name: v('name'), email: v('email'), phone: v('phone'), zip: v('zip'),
+      name: v('name'), email: v('email'), phone: v('phone'), street: v('street'), city: v('city'), state: v('state'), zip: v('zip'),
+      item_type: v('item_type'), terms_ok: '1', risk_ok: '1',
       sms_consent: document.getElementById('fx-sms').checked ? '1' : '',
       maker: (form.querySelector('[name=maker]:checked') || {}).value || '',
       damage: [...form.querySelectorAll('[name=damage]:checked')].map((x) => x.value).join(', '),
@@ -457,7 +461,7 @@
     window.JBSend('repair', fields, shots).then((j) => {
       form.querySelectorAll('fieldset, .reach-row, label, .reach-go').forEach((x) => (x.hidden = true));
       const ok = form.querySelector('.reach-thanks');
-      if (j.ref) ok.textContent = `Got it. Your repair number is ${j.ref}. Torch looks at the photos and emails you a quote.`;
+      if (j.ref) ok.textContent = `Got it. Your repair number is ${j.ref}. Torch looks at the photos and emails you a quote within a week.`;
       ok.hidden = false;
       ok.focus({ preventScroll: true });
     }).catch((why) => {

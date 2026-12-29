@@ -51,7 +51,7 @@
 <h2 id="fx-how-h">How it goes.</h2>
 <div class="cx-grid">
 <article class="cx-card" style="--t:-1.5deg"><b>ONE</b><h3>Show us the damage</h3><p>Three photos and what happened. It takes about two minutes on your phone.</p></article>
-<article class="cx-card" style="--t:1deg"><b>TWO</b><h3>Torch gives you the verdict</h3><p>Fixable or not, and what it costs. The quote is free and you owe nothing until you say yes.</p></article>
+<article class="cx-card" style="--t:1deg"><b>TWO</b><h3>Torch gives you the verdict</h3><p>Fixable or not, and what it costs, by email within a week. The quote is free and you owe nothing until you say yes.</p></article>
 <article class="cx-card" style="--t:-.5deg"><b>THREE</b><h3>We send the box</h3><p>Padding, tape and a prepaid label land at your door. Or a UPS Store packs it for you.</p></article>
 <article class="cx-card" style="--t:1.5deg"><b>FOUR</b><h3>Back in one piece</h3><p>Fixed on the bench in the Hot Shop, then shipped home with tracking by email and text.</p></article>
 </div>
@@ -75,22 +75,28 @@
 <label><input type="checkbox" name="damage" id="fx-d-mouth" value="Mouthpiece chip"><span>Mouthpiece chip</span></label>
 <label><input type="checkbox" name="damage" id="fx-d-snap" value="Snapped in two"><span>Snapped in two</span></label>
 <label><input type="checkbox" name="damage" id="fx-d-other" value="Something else"><span>Something else</span></label></div></fieldset>
+<label>What is it?<select name="item_type" id="fx-type"><option value="Glass pipe">P!pe</option><option value="Bong / water pipe" selected>B0ng or water p!pe</option><option value="Dab rig">Dab rig</option><option value="Other">Something else</option></select></label>
 <div class="reach-row"><label>How tall is it?<input name="height" id="fx-height" maxlength="40" placeholder="About 15 inches"></label>
 <label>Do you have all the pieces?<select name="pieces" id="fx-pieces"><option>Yes, all of them</option><option>Most of them</option><option>No</option></select></label></div>
 <label>What happened?<textarea name="story" id="fx-story" rows="3" maxlength="2000" placeholder="The cat. It's always the cat."></textarea></label>
-<fieldset><legend>Three photos get you a real quote</legend><div class="fx-photos">
+<fieldset><legend>Two photos at least. Three gets a better quote</legend><div class="fx-photos">
 <label>The whole piece<input type="file" name="photo1" id="fx-p1" accept="image/*"></label>
 <label>The break, up close<input type="file" name="photo2" id="fx-p2" accept="image/*"></label>
-<label>Next to a coin, for size<input type="file" name="photo3" id="fx-p3" accept="image/*"></label></div></fieldset>
+<label>Before it broke, if you have one<input type="file" name="photo3" id="fx-p3" accept="image/*"></label></div></fieldset>
 <div class="reach-row"><label>Name<input name="name" id="fx-name" autocomplete="name" maxlength="120" required></label>
 <label>Email<input name="email" id="fx-email" type="email" autocomplete="email" maxlength="160" required></label></div>
-<div class="reach-row"><label>Phone <i>(optional)</i><input name="phone" id="fx-phone" type="tel" autocomplete="tel" maxlength="40"></label>
+<div class="reach-row"><label>Phone<input name="phone" id="fx-phone" type="tel" autocomplete="tel" maxlength="40" required></label>
+<label>Street address<input name="street" id="fx-street" autocomplete="street-address" maxlength="160" required></label></div>
+<div class="reach-row"><label>City<input name="city" id="fx-city" autocomplete="address-level2" maxlength="80" required></label>
+<label>State<input name="state" id="fx-state" autocomplete="address-level1" maxlength="20" required></label>
 <label>ZIP code<input name="zip" id="fx-zip" autocomplete="postal-code" inputmode="numeric" maxlength="10" required></label></div>
 <label class="fx-check"><input type="checkbox" name="clean" id="fx-clean" required><span>I will wash it out before it ships. The bench cannot work on dirty glass and will send it back.</span></label>
+<label class="fx-check"><input type="checkbox" name="terms" id="fx-terms" required><span>I have read these and I am good with them. Repairs start at $150. The quote comes by email within a week. Plan on about 6 weeks for the repair. Payment in full before work starts. Decals that are not ceramic can burn off. Some scarring may show. One repair per request.</span></label>
+<label class="fx-check"><input type="checkbox" name="risk" id="fx-risk" required><span>Glass repair carries risk. Glass can crack, shatter or take more damage during or after a repair, and repaired glass may not get back its original strength or look. We are not responsible for damage from flaws, stress or conditions that were already in the glass. I accept these risks.</span></label>
 <label class="fx-check"><input type="checkbox" name="sms" id="fx-sms" checked><span>Text me updates on this repair. Message and data rates may apply. Reply STOP to opt out.</span></label>
 <input name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" class="reach-hp">
 <div class="reach-go"><button class="btn btn-red" type="submit">Send it to the Hot Shop</button><p class="reach-err" role="alert"></p></div>
-<p class="reach-thanks" tabindex="-1" hidden>Got it. Torch looks at the photos and emails you a quote.</p>
+<p class="reach-thanks" tabindex="-1" hidden>Got it. Torch looks at the photos and emails you a quote within a week.</p>
 </form>
 </div>
 <aside class="fx-side">
@@ -98,7 +104,9 @@
 <ul class="fx-rules">
 <li>Any glass, any maker. Every job is a JB Certified Repair.</li>
 <li>If it is a Jerome Baker, Jason confirms it is the real thing while it is on the bench.</li>
-<li>A repair can leave a mark. Your quote says so before you pay.</li>
+<li>Repairs start at $150, paid in full before work starts.</li>
+<li>Plan on about 6 weeks. One repair per request.</li>
+<li>A repair can leave a mark, and decals that are not ceramic can burn off.</li>
 <li>If it turns out it can't be saved, you only pay to ship it home.</li>
 <li>U.S. addresses for now.</li>
 </ul>
