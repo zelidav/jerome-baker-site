@@ -153,6 +153,18 @@
 .au-filter button[aria-pressed="true"]{background:#0A0A0A;color:#FFF100}
 .au-lots button:focus-visible,.au-dlg :is(button,a):focus-visible{outline:3px solid #2A3B8E;outline-offset:3px}
 .au-note{margin:0 0 26px;padding:12px 16px;border:3px dashed #0A0A0A;background:#FFF9A8;font-size:15px;line-height:1.5;font-weight:600}
+.au-live{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;margin:0 0 24px;padding:16px 18px;border:4px solid #0A0A0A;background:#FFF100;color:#0A0A0A;text-decoration:none;font-size:17px;line-height:1.4;font-weight:600;box-shadow:6px 6px 0 #0A0A0A}
+.au-live b{padding:4px 9px;background:#DA2342;color:#fff;font:700 12px var(--mono,monospace);letter-spacing:.12em}
+.au-live span{flex:1 1 260px}.au-live strong{font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:22px}
+.au-live i{font-style:normal;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.au-live:hover{background:#0A0A0A;color:#FFF100}.au-live:focus-visible{outline:3px solid #2A3B8E;outline-offset:3px}
+.au-soon{max-width:640px;padding:20px 22px;border:3px dashed #0A0A0A;background:#FFF9A8}
+.au-soon h3{margin:0 0 6px;font-family:var(--display,sans-serif);font-weight:900;font-style:italic;font-size:26px}
+.au-soon p{margin:0 0 14px;font-size:16px;line-height:1.5}.au-soon .au-step p{margin:0 0 4px}
+.au-soon input[type=email]{flex:1;min-width:0;min-height:48px;padding:0 12px;border:3px solid #0A0A0A;background:#fff;color:#0A0A0A;font:600 16px var(--body,sans-serif)}
+.au-soon input[type=email]:focus-visible{outline:3px solid #2A3B8E;outline-offset:2px}
+.au-soon .au-tick{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}.au-soon .au-tick input{width:22px;height:22px;margin:0;accent-color:#DA2342}
+.au-soon .au-soon-sell{margin:14px 0 0;font-size:15px;font-weight:600}.au-soon a{color:#0A0A0A}
 .au-note b{margin-right:6px;padding:3px 8px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.12em}
 .au-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
 @media (max-width:1100px){.au-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
