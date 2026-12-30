@@ -12,6 +12,16 @@
   // the JB app's lead list (jbd-glass /api/leads): saved first, then emailed to David through Resend
   var ENDPOINT = "https://jbcustomer.cannacrypted.com/api/leads";
 
+  // The chat assistant rides in on this file, which every page already loads: js/askjb.js, from the same folder.
+  var selfSrc = (document.currentScript && document.currentScript.src) || "";
+  function loadAsk() {
+    if (window.__jbAsk || !selfSrc) return;
+    var s = document.createElement("script");
+    s.src = selfSrc.replace(/feedback\.js(\?.*)?$/, "askjb.js");
+    s.defer = true;
+    document.head.appendChild(s);
+  }
+
   function txt(el, n) {
     if (!el) return "";
     var s = (el.innerText || el.textContent || "").replace(/\s+/g, " ").trim();
@@ -122,6 +132,7 @@
       "<button id='jbfb-send' type='button'>Send</button></div>");
     root.appendChild(panel); root.appendChild(btn);
     document.head.appendChild(style); document.body.appendChild(root);
+    loadAsk();
 
     var $ = function (id) { return document.getElementById(id); };
     var where = null;
