@@ -71,7 +71,9 @@
   let wantLot = 0;
   {
     const k = /[#&]k=([A-Za-z0-9_-]{30,64})/.exec(location.hash), lot = /[#&]lot-(\d+)/.exec(location.hash);
-    if (k) { store.set(k[1]); history.replaceState(null, '', location.pathname + location.search + '#lots'); }
+    // A link only signs this browser in when nobody is signed in here. If a different bidder is already signed in, the
+    // link is ignored (Sign out first), so a link someone sends you can never quietly swap whose account you bid from.
+    if (k) { if (!store.get() || store.get() === k[1]) store.set(k[1]); history.replaceState(null, '', location.pathname + location.search + '#lots'); }
     if (lot) wantLot = +lot[1];
   }
   const call = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body || {}) })
@@ -164,7 +166,7 @@ ${field('au-r-name', 'Your name', 'text', 'name')}${field('au-r-email', 'Email',
       return;
     }
     if (mode === 'review') {
-      box.innerHTML = `<div class="au-step" tabindex="-1"><p>Your maximum bid on lot ${no(l)}<b class="n">${usd(data)}</b></p><p>We bid for you one step at a time, up to this number.${l.premium_pct ? ` A ${l.premium_pct}% buyer's premium is added to the winning bid.` : ''} Insured shipping and any sales tax are extra.</p>
+      box.innerHTML = `<div class="au-step" tabindex="-1"><p>Your maximum bid on lot ${no(l)}<b class="n">${usd(data)}</b></p><p>Bidding as <b>${esc((S.me && S.me.name) || 'Bidder')}</b>${S.me && S.me.card ? ', ' + esc(S.me.card) : ''}. Not you? Sign out above first.</p><p>We bid for you one step at a time, up to this number.${l.premium_pct ? ` A ${l.premium_pct}% buyer's premium is added to the winning bid.` : ''} Insured shipping and any sales tax are extra.</p>
 <label class="au-tick"><input type="checkbox" id="au-bind"><span>This bid is binding. If I win, I am buying this piece, and I cannot take the bid back.</span></label>
 <div class="row"><button class="au-bidbtn" type="button" data-act="yes">Place my bid</button><button class="au-plain" type="button" data-act="back">Change it</button></div><p class="au-err" role="alert"></p></div>`;
       const er = box.querySelector('.au-err'), yes = box.querySelector('[data-act="yes"]');
