@@ -1,6 +1,5 @@
 /* auction/: the hero show, the lots, the bid box, the fee calculator and the "sell yours" form.
-   No lots are listed yet: the lots section links to the Snodgrass sale and takes a "tell me" email signup.
-   The bid box is a preview and does not talk to a bidding server.
+   Lots, bids and clocks are live from the JB app. With no lots up, the section shows a "tell me" email signup.
    The show: closed -> open (curtain) -> b1, b2, b3 (paddles) -> once (gavel up) -> sold (SLAM) -> bam (the sign).
    Tapping the lot or "Sell it again" replays it with sound. Reduced motion gets the finished picture. */
 (() => {
@@ -55,105 +54,174 @@
     $('auAgain').addEventListener('click', () => show(true));
   }
 
-  // ---------- the lots ----------
-  // No lots are listed yet. A lot is { n, id, img, shots, dark, name, f: 'maui' | 'studio', size, bid, bids, left, txt },
-  // with its photos in assets/auction/<img>-<k>.webp. The grid, the lot dialog and the bid box below are built from
-  // this list, and nothing here talks to a bidding server yet, so OPEN stays false until one exists.
-  const H = 3600e3, now0 = Date.now();
-  const LOTS = [];
+  // ---------- the lots: live from the JB app ----------
+  // Lots, bids and clocks come from the app (auction.py in jbd-glass). A bidder registers once: we email a link,
+  // they accept the terms and put a card on file on the app's own page, and that page sends them back here with
+  // their key in the link's fragment (#k=...). The key lives in this browser and goes with every bid.
+  const API = 'https://jbcustomer.cannacrypted.com/api/auction';
+  const H = 3600e3;
   const MATS = ['#7F8FE6', '#FFF100', '#F47A8E', '#5FD9BF'];
-  const HANDLES = ['bidder 12', 'bidder 91', 'bidder 03', 'bidder 51'];
-  LOTS.forEach((l, i) => { l.end = now0 + l.left; l.mat = MATS[(i + (i >> 2)) % 4]; l.no = String(l.n).padStart(3, '0'); });
-  // PLACEHOLDER bid steps, until David sets them
-  const step = (b) => (b < 500 ? 10 : b < 1000 ? 25 : b < 2500 ? 50 : b < 5000 ? 100 : 250);
-  const least = (l) => l.bid + step(l.bid);
-  const left = (l) => {
-    const s = Math.max(0, Math.ceil((l.end - Date.now()) / 1000)), p = (n) => String(n).padStart(2, '0');
-    const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
-    return !s ? 'Closed' : d ? `${d}d ${h}h ${p(m)}m` : h ? `${h}h ${p(m)}m ${p(s % 60)}s` : `${m}m ${p(s % 60)}s`;
-  };
-  const tag = (l) => `<span class="au-era${l.f === 'maui' ? ' rare' : ''}">${l.f === 'maui' ? 'Maui Original, 1 of 1' : 'Studio piece'}</span>`;
-  const pic = (l, k, t) => `${base}assets/auction/${l.img}-${k}${t ? '_t' : ''}.webp`;
-  // the holo sticker: foil under the printed art, a glare over it (css/auction.css moves both)
+  const KINDS = { preop: 'Pre-op Baker', studio: 'Studio piece', maui: 'Maui Original, 1 of 1', collab: 'Collab', other: 'Jerome Baker' };
   const SEAL = `<span class="au-seal" aria-hidden="true"><i class="foil"></i><img src="${base}assets/auction/seal-art.webp" alt="" width="560" height="560"><i class="glare"></i></span>`;
-  // Bidding is not open yet: no bids, clocks or history are shown, and the button takes a notify signup.
-  const OPEN = false;
-  const nums = (l) => !OPEN ? '<dl class="au-nums"><dt>Bidding</dt><dd>Opens soon</dd></dl>' : `<dl class="au-nums"><dt>Current bid</dt><dd>${usd(l.bid)}</dd><dt>Time left</dt><dd class="au-time" data-t="${l.n}">${left(l)}</dd></dl>`;
-  const grid = $('auGrid');
-  grid.innerHTML = LOTS.map((l) => `<article class="au-item" data-f="${l.f}" style="--mat:${l.mat}">
-<button class="au-pic" type="button" data-open="${l.n}" aria-label="Look closer at ${l.name}"><img class="au-photo" src="${pic(l, 1, 1)}" alt="" width="640" height="640" loading="lazy">${SEAL}</button>
-<span class="au-sample">${OPEN ? `LOT ${l.no}` : 'COMING UP'}</span>
-<div class="au-info">${tag(l)}<h3>${l.name}</h3>${nums(l)}<span class="au-split">Pay over time with Sezzle</span><button class="au-bidbtn" type="button" data-open="${l.n}" data-bid data-b="${l.n}">${OPEN ? `Bid ${usd(least(l))}` : 'Tell me when it opens'}</button></div></article>`).join('');
+  const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // lot copy is written by staff in the app, so the site's spelling swaps are applied here
+  const scrub = (s) => esc(s).replace(/\b([Bb])ong/g, '$10ng').replace(/\b([Pp])ipe/g, '$1!pe').replace(/\b([Jj])oint/g, '$10int').replace(/\b([Ss])mok/g, '$1m0k');
+  const step = (b) => (b < 500 ? 10 : b < 1000 ? 25 : b < 2500 ? 50 : b < 5000 ? 100 : b < 25000 ? 250 : b < 100000 ? 1000 : 5000);
+  const store = { get: () => { try { return localStorage.getItem('jbAuctionKey') || ''; } catch (e) { return ''; } }, set: (v) => { try { v ? localStorage.setItem('jbAuctionKey', v) : localStorage.removeItem('jbAuctionKey'); } catch (e) { /* private mode */ } } };
+  let wantLot = 0;
+  {
+    const k = /[#&]k=([A-Za-z0-9_-]{30,64})/.exec(location.hash), lot = /[#&]lot-(\d+)/.exec(location.hash);
+    // A link only signs this browser in when nobody is signed in here. If a different bidder is already signed in, the
+    // link is ignored (Sign out first), so a link someone sends you can never quietly swap whose account you bid from.
+    if (k) { if (!store.get() || store.get() === k[1]) store.set(k[1]); history.replaceState(null, '', location.pathname + location.search + '#lots'); }
+    if (lot) wantLot = +lot[1];
+  }
+  const call = (path, body) => fetch(API + path, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body || {}) })
+    .then((r) => r.json().catch(() => ({})).then((j) => (r.ok && j.ok ? j : Promise.reject(Object.assign({ error: 'That did not go through. Try again.' }, j)))));
 
-  const tick = () => {
-    if (!OPEN || document.hidden) return;
-    document.querySelectorAll('.au-time[data-t]').forEach((el) => {
-      const l = LOTS[el.dataset.t - 1], t = left(l);
-      if (el.textContent !== t) el.textContent = t;
-      el.classList.toggle('hot', l.end - Date.now() < H);
-    });
-    LOTS.forEach((l) => {
-      if (l.end > Date.now() || l.shut) return;
-      l.shut = true;
-      const b = grid.querySelector(`[data-b="${l.n}"]`);
-      b.disabled = true; b.textContent = 'Bidding closed';
-      if (cur === l) paintBid('closed');
-    });
+  let S = { lots: [], me: null, terms: [] }, skew = 0, cur = null, boxMode = '', loaded = false;
+  const now = () => Date.now() + skew;
+  const started = (l) => !l.starts_at || Date.parse(l.starts_at) <= now();
+  const live = (l) => l.status === 'open' && started(l) && Date.parse(l.ends_at) > now();
+  const left = (l) => {
+    const s = Math.max(0, Math.ceil((Date.parse(l.ends_at) - now()) / 1000)), p = (n) => String(n).padStart(2, '0');
+    const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60;
+    return !s ? 'Closing' : d ? `${d}d ${h}h ${p(m)}m` : h ? `${h}h ${p(m)}m ${p(s % 60)}s` : `${m}m ${p(s % 60)}s`;
   };
-  document.querySelectorAll('.au-filter button').forEach((b) => b.addEventListener('click', () => {
-    document.querySelectorAll('.au-filter button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-    grid.querySelectorAll('.au-item').forEach((c) => { c.hidden = b.dataset.f !== 'all' && c.dataset.f !== b.dataset.f; });
-  }));
+  const day = (t) => new Date(t).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+  const no = (l) => String(l.id).padStart(3, '0');
+  const tag = (l) => `<span class="au-era${l.category === 'maui' || l.category === 'preop' ? ' rare' : ''}">${KINDS[l.category] || KINDS.other}${l.era ? ', ' + esc(l.era) : ''}</span>`;
+  const nums = (l) => {
+    if (l.status === 'sold') return `<dl class="au-nums"><dt>Sold for</dt><dd>${usd(l.current_bid)}</dd></dl>`;
+    if (l.status !== 'open') return '<dl class="au-nums"><dt>Bidding</dt><dd>Closed</dd></dl>';
+    if (!started(l)) return `<dl class="au-nums"><dt>Opens</dt><dd class="au-time">${day(l.starts_at)}</dd><dt>Opening bid</dt><dd>${usd(l.start_bid)}</dd></dl>`;
+    return `<dl class="au-nums"><dt>${l.bid_count ? 'Current bid' : 'Opening bid'}</dt><dd data-cur="${l.id}">${usd(l.bid_count ? l.current_bid : l.start_bid)}</dd><dt>Time left</dt><dd class="au-time" data-t="${l.id}">${left(l)}</dd></dl>`;
+  };
+  const btnText = (l) => (l.status === 'sold' ? 'Sold' : l.status !== 'open' ? 'Closed' : !started(l) ? 'See the lot' : l.leading ? "You're winning" : `Bid ${usd(l.next_bid)}`);
+
+  const grid = $('auGrid'), soon = $('auSoon'), meBar = $('auMe'), termsBox = $('auTerms');
+  const paintMe = () => {
+    if (!meBar) return;
+    const me = S.me;
+    meBar.hidden = !S.lots.length;
+    meBar.innerHTML = me ? `<span><b>${esc(me.name) || 'Bidder'}</b>, ${me.ready ? `you're set to bid. Limit ${usd(me.limit)} a lot${me.card ? ', ' + esc(me.card) : ''}.` : esc(me.why)}</span><button class="au-plain" type="button" data-out>Sign out</button>`
+      : '<span><b>Bidding is for registered bidders.</b> Open a lot to register. It takes a card on file, checked and not charged.</span>';
+  };
+  const paintGrid = () => {
+    const lots = S.lots;
+    if (soon) soon.hidden = !loaded || lots.length > 0;
+    grid.hidden = !lots.length;
+    grid.innerHTML = lots.map((l, i) => `<article class="au-item${l.status !== 'open' ? ' done' : ''}" style="--mat:${MATS[(i + (i >> 2)) % 4]}">
+<button class="au-pic" type="button" data-open="${l.id}" aria-label="Look closer at ${esc(l.title)}"><img class="au-photo" src="${esc(l.photos[0] || '')}" alt="" width="640" height="640" loading="lazy">${SEAL}</button>
+<span class="au-sample">LOT ${no(l)}</span>
+<div class="au-info">${tag(l)}<h3>${scrub(l.title)}</h3>${nums(l)}${live(l) && l.next_bid <= 2500 ? '<span class="au-split">Pay over time with Sezzle</span>' : ''}<button class="au-bidbtn" type="button" data-open="${l.id}" data-bid${l.status !== 'open' ? ' disabled' : ''}>${btnText(l)}</button></div></article>`).join('');
+    paintMe();
+    if (termsBox && S.terms.length && !termsBox.dataset.on) {
+      termsBox.dataset.on = '1'; termsBox.hidden = false;
+      termsBox.innerHTML = `<summary>The bidding terms</summary><ol>${S.terms.map((t) => `<li>${esc(t)}</li>`).join('')}</ol>`;
+    }
+  };
 
   // ---------- one lot, and the bid ----------
   const dlg = $('auDlg');
-  let cur = null;
-  const paintBid = (mode, amount) => {
-    const box = dlg.querySelector('.au-bid'), l = cur, min = least(l), st = step(l.bid);
-    if (!OPEN) {
-      box.innerHTML = `<form novalidate><label for="au-note-e">Bidding isn't open yet. Leave your email and we'll tell you when the first sale opens.</label><div class="row"><input id="au-note-e" type="email" autocomplete="email" maxlength="160" placeholder="you@example.com" aria-describedby="au-amt-err"><button class="au-bidbtn" type="submit">Tell me</button></div>
-<label class="au-tick"><input type="checkbox" id="au-note-21"><span>I'm 21 or older.</span></label><p class="au-err" id="au-amt-err" role="alert"></p></form>`;
-      const e = box.querySelector('#au-note-e'), ok21 = box.querySelector('#au-note-21'), er = box.querySelector('.au-err'), bt = box.querySelector('button');
-      box.querySelector('form').addEventListener('submit', (ev) => {
+  const boxEl = () => dlg.querySelector('.au-bid');
+  const field = (id, label, type, auto, extra) => `<label for="${id}">${label}<input id="${id}" type="${type}" autocomplete="${auto}" maxlength="160" ${extra || ''}></label>`;
+  const paintBid = (mode, data) => {
+    const box = boxEl(), l = cur, me = S.me;
+    if (!box || !l) return;
+    boxMode = mode;
+    const done = (html) => { box.innerHTML = `<div class="au-step" tabindex="-1" role="status">${html}</div>`; box.firstChild.focus({ preventScroll: true }); };
+    if (mode === 'closed') {
+      box.innerHTML = `<div class="au-step"><p>${l.status === 'sold' ? (l.leading ? `<b class="n">You won it.</b>Your invoice, with insured shipping, is on its way to your email.` : `Sold for <b class="n">${usd(l.current_bid)}</b>`) : 'Bidding on this lot has closed.'}</p></div>`;
+      return;
+    }
+    if (mode === 'soon') { box.innerHTML = `<div class="au-step"><p>Bidding opens ${day(l.starts_at)}.</p></div>`; return; }
+    if (mode === 'register') {
+      box.innerHTML = `<form novalidate class="au-reg"><p><b>Register once to bid.</b> We email you a link. You accept the bidding terms and put a card on file. The card is checked, not charged.</p>
+${field('au-r-name', 'Your name', 'text', 'name')}${field('au-r-email', 'Email', 'email', 'email')}${field('au-r-phone', 'Mobile phone', 'tel', 'tel')}
+<label class="au-tick"><input type="checkbox" id="au-r-21"><span>I'm 21 or older.</span></label>
+<div class="row"><button class="au-bidbtn" type="submit">Email my link</button></div>
+<p class="au-fine">Already registered? Enter the same email and we'll send your link again.</p><p class="au-err" role="alert"></p></form>`;
+      const f = box.querySelector('form'), er = box.querySelector('.au-err'), bt = f.querySelector('button');
+      f.addEventListener('submit', (ev) => {
         ev.preventDefault();
+        const e = $('au-r-email');
         if (!e.value.trim() || !e.checkValidity()) { er.textContent = 'Add your email.'; e.focus(); return; }
-        if (!ok21.checked) { er.textContent = 'You have to be 21 or older.'; ok21.focus(); return; }
         er.textContent = ''; bt.disabled = true;
-        fetch('https://jbcustomer.cannacrypted.com/api/leads', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ lead_type: 'b2c', email: e.value.trim(), age_21: true, interests: ['auction', l.name.slice(0, 58)], source_page: location.origin + location.pathname }) })
-          .then((r) => r.json().catch(() => ({})).then((j) => (r.ok && j.ok ? j : Promise.reject(j.error || r.status))))
-          .then(() => { box.innerHTML = '<div class="au-step" tabindex="-1" role="status"><p><b class="n">You\'re on the list.</b></p><p>We\'ll email you when bidding opens.</p></div>'; box.firstChild.focus(); })
-          .catch((why) => { bt.disabled = false; er.textContent = typeof why === 'string' && why ? why : 'That did not go through. Try again.'; });
+        call('/register', { name: $('au-r-name').value.trim(), email: e.value.trim(), phone: $('au-r-phone').value.trim(), age_21: $('au-r-21').checked })
+          .then(() => done('<p><b class="n">Check your email.</b></p><p>Open the link we just sent to finish registering. Then come back and bid.</p>'))
+          .catch((x) => { bt.disabled = false; er.textContent = x.error; });
       });
       return;
     }
-    if (mode === 'closed') { box.innerHTML = '<div class="au-step"><p>Bidding on this sample lot has closed.</p></div>'; return; }
+    if (mode === 'wait') { box.innerHTML = `<div class="au-step"><p>${esc(me.why)}</p></div>`; return; }
+    if (mode === 'limit') {
+      box.innerHTML = `<form novalidate><label for="au-lim">Your bid limit is ${usd(me.limit)}. How high do you want to be able to bid?</label><div class="row"><span class="au-money"><span aria-hidden="true">$</span><input id="au-lim" inputmode="numeric" maxlength="9" value="${data || ''}"></span><button class="au-bidbtn" type="submit">Ask</button></div>
+<p class="au-fine">A person looks at every request. We'll email you when your limit changes.</p><p class="au-err" role="alert"></p></form>`;
+      const er = box.querySelector('.au-err');
+      box.querySelector('form').addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        call('/limit', { k: store.get(), amount: $('au-lim').value }).then(() => done('<p><b class="n">Asked.</b></p><p>We will email you when your limit changes.</p>')).catch((x) => { er.textContent = x.error; });
+      });
+      return;
+    }
     if (mode === 'review') {
-      box.innerHTML = `<div class="au-step" tabindex="-1"><p>Your bid on lot ${l.no}<b class="n">${usd(amount)}</b></p><p>Check the number. On the real page, a bid you confirm is a bid you're good for.</p><div class="row"><button class="au-bidbtn" type="button" data-act="yes">Confirm bid</button><button class="au-plain" type="button" data-act="back">Change it</button></div></div>`;
-      box.querySelector('[data-act="yes"]').addEventListener('click', () => (l.shut ? paintBid('closed') : paintBid('done', amount)));
-      box.querySelector('[data-act="back"]').addEventListener('click', () => { paintBid('form', amount); box.querySelector('input').focus(); });
-      box.firstChild.focus();
+      box.innerHTML = `<div class="au-step" tabindex="-1"><p>Your maximum bid on lot ${no(l)}<b class="n">${usd(data)}</b></p><p>Bidding as <b>${esc((S.me && S.me.name) || 'Bidder')}</b>${S.me && S.me.card ? ', ' + esc(S.me.card) : ''}. Not you? Sign out above first.</p><p>We bid for you one step at a time, up to this number.${l.premium_pct ? ` A ${l.premium_pct}% buyer's premium is added to the winning bid.` : ''} Insured shipping and any sales tax are extra.</p>
+<label class="au-tick"><input type="checkbox" id="au-bind"><span>This bid is binding. If I win, I am buying this piece, and I cannot take the bid back.</span></label>
+<div class="row"><button class="au-bidbtn" type="button" data-act="yes">Place my bid</button><button class="au-plain" type="button" data-act="back">Change it</button></div><p class="au-err" role="alert"></p></div>`;
+      const er = box.querySelector('.au-err'), yes = box.querySelector('[data-act="yes"]');
+      yes.addEventListener('click', () => {
+        if (!$('au-bind').checked) { er.textContent = 'Tick the box to confirm your bid is binding.'; $('au-bind').focus(); return; }
+        yes.disabled = true; er.textContent = '';
+        call('/bid', { k: store.get(), lot: l.id, max: data, binding: true }).then((j) => {
+          Object.assign(l, { current_bid: j.current_bid, next_bid: j.next_bid, ends_at: j.ends_at, bid_count: j.bid_count, leading: j.leading, my_max: j.my_max, reserve_met: j.reserve_met });
+          paintBid('result', j);
+          refresh();
+        }).catch((x) => {
+          yes.disabled = false;
+          if (x.code === 'limit') { paintBid('limit', data); return; }
+          if (x.code === 'closed') { refresh(); }
+          er.textContent = x.error;
+        });
+      });
+      box.querySelector('[data-act="back"]').addEventListener('click', () => { paintBid('form', data); });
+      box.firstChild.focus({ preventScroll: true });
       return;
     }
-    if (mode === 'done') {
-      box.innerHTML = `<div class="au-step" tabindex="-1" role="status"><p><b class="n">Preview only.</b></p><p>No bid was placed. This is where you'd see that you're the high bidder at ${usd(amount)}.</p><div class="row"><button class="au-plain" type="button">Back to the lots</button></div></div>`;
-      box.querySelector('button').addEventListener('click', () => dlg.close());
-      box.firstChild.focus();
+    if (mode === 'result') {
+      const j = data;
+      box.innerHTML = `<div class="au-step" tabindex="-1" role="status">${j.leading
+        ? `<p><b class="n">You're the high bidder.</b></p><p>The bid is ${usd(j.current_bid)}. We'll keep you in front up to ${usd(j.my_max)}.${j.reserve_met ? '' : ' The reserve has not been met yet.'}${j.extended ? ' The clock was extended.' : ''}</p>`
+        : `<p><b class="n">Outbid.</b></p><p>Another bidder's maximum is higher. The bid is now ${usd(j.current_bid)}.</p>`}
+<div class="row"><button class="au-bidbtn" type="button" data-act="more">${j.leading ? 'Raise my maximum' : `Bid ${usd(j.next_bid)} or more`}</button></div></div>`;
+      box.querySelector('[data-act="more"]').addEventListener('click', () => paintBid('form'));
+      box.firstChild.focus({ preventScroll: true });
       return;
     }
-    box.innerHTML = `<form novalidate><label for="au-amt">Your bid, ${usd(min)} or more</label><div class="row"><span class="au-money"><span aria-hidden="true">$</span><input id="au-amt" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="au-amt-err" value="${(amount || min).toLocaleString('en-US')}"></span><button class="au-bidbtn" type="submit">Review bid</button></div>
-<div class="au-quick" role="group" aria-label="Quick amounts">${[0, 1, 2].map((k) => `<button type="button" data-v="${min + st * k}">${usd(min + st * k)}</button>`).join('')}</div><p class="au-err" id="au-amt-err" role="alert"></p></form>`;
+    // the bid form
+    const min = l.leading ? (l.my_max || l.current_bid) + 1 : l.next_bid, st = step(l.bid_count ? l.current_bid : l.start_bid);
+    const base0 = l.leading ? Math.max(l.next_bid, min) : min;
+    box.innerHTML = `<form novalidate>${l.leading ? `<p class="au-lead"><b>You're the high bidder.</b> Your maximum is ${usd(l.my_max)}.</p>` : ''}<label for="au-amt">${l.leading ? 'Raise your maximum' : `Your maximum bid, ${usd(min)} or more`}</label><div class="row"><span class="au-money"><span aria-hidden="true">$</span><input id="au-amt" inputmode="numeric" autocomplete="off" maxlength="9" aria-describedby="au-amt-err" value="${(data || base0).toLocaleString('en-US')}"></span><button class="au-bidbtn" type="submit">Review bid</button></div>
+<div class="au-quick" role="group" aria-label="Quick amounts">${[0, 1, 3].map((k) => `<button type="button" data-v="${base0 + st * k}">${usd(base0 + st * k)}</button>`).join('')}</div><p class="au-err" id="au-amt-err" role="alert"></p></form>`;
     const inp = box.querySelector('input'), err = box.querySelector('.au-err');
     box.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => { inp.value = (+b.dataset.v).toLocaleString('en-US'); err.textContent = ''; }));
     box.querySelector('form').addEventListener('submit', (ev) => {
       ev.preventDefault();
       const raw = inp.value.replace(/[$,\s]/g, ''), v = Number(raw);
-      const bad = !/^\d+$/.test(raw) ? 'Enter a whole dollar amount.' : v < min ? `The next bid is ${usd(min)} or more.` : '';
+      const bad = !/^\d+$/.test(raw) ? 'Enter a whole dollar amount.' : v < min ? (l.leading ? `Your maximum is already ${usd(l.my_max)}. Enter more to raise it.` : `The next bid is ${usd(min)} or more.`) : '';
       err.textContent = bad;
       inp.toggleAttribute('aria-invalid', !!bad);
       if (bad) { inp.focus(); return; }
+      if (S.me && v > S.me.limit) { paintBid('limit', v); return; }
       paintBid('review', v);
     });
+  };
+  const autoMode = (l) => (l.status !== 'open' || Date.parse(l.ends_at) <= now() ? 'closed' : !started(l) ? 'soon' : !S.me ? 'register' : !S.me.ready ? 'wait' : 'form');
+  const paintHist = () => {
+    const el = dlg.querySelector('.au-histbox');
+    if (!el || !cur) return;
+    const h = S.history || [];
+    el.innerHTML = h.length ? `<h3>${cur.bid_count} bid${cur.bid_count === 1 ? '' : 's'} so far</h3><table class="au-hist"><tbody>${h.map((b) => `<tr${b.who === 'You' ? ' class="me"' : ''}><td>${esc(b.who)}</td><td>${usd(b.amount)}</td><td>${day(b.at)}</td></tr>`).join('')}</tbody></table>` : '';
   };
   // photos: a strip that snaps (a finger just swipes it), thumbnails, and the arrow keys
   const gallery = () => {
@@ -166,23 +234,20 @@
     track.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(() => mark(Math.round(track.scrollLeft / track.clientWidth)), 90); }, { passive: true });
     dlg.querySelector('.au-gal').addEventListener('keydown', (ev) => {
       const d = ev.key === 'ArrowRight' ? 1 : ev.key === 'ArrowLeft' ? -1 : 0;
-      if (d) { ev.preventDefault(); go(at + d); }
+      if (d && th.length) { ev.preventDefault(); go(at + d); }
     });
   };
   const open = (l, toBid) => {
-    cur = l;
-    let b = l.bid;
-    const ks = Array.from({ length: l.shots }, (_, i) => i + 1);
-    const ago = ['12 min ago', '1 hr ago', '3 hrs ago', 'Yesterday'];
-    const hist = ago.map((t, i) => { const row = `<tr><td>${HANDLES[(i + l.n) % 4]}</td><td>${usd(b)}</td><td>${t}</td></tr>`; b -= step(b) * (i + 1); return row; }).join('');
-    dlg.style.setProperty('--mat', l.mat);
+    cur = l; S.history = [];
+    const ph = l.photos.length ? l.photos : [''];
+    dlg.style.setProperty('--mat', MATS[l.id % 4]);
     dlg.innerHTML = `<button class="au-x" type="button" aria-label="Close">&times;</button><div class="au-dgrid">
-<div class="au-dpic"><span class="au-sample">${OPEN ? `LOT ${l.no}` : 'COMING UP'}</span><div class="au-gal"><div class="au-track${l.dark ? ' dark' : ''}" tabindex="0" role="group" aria-label="Photos of ${l.name}. Use the arrow keys.">${ks.map((k) => `<img src="${pic(l, k)}" alt="${l.name}, photo ${k} of ${l.shots}" width="1200" height="1200" draggable="false">`).join('')}</div>
-<div class="au-thumbs">${ks.map((k) => `<button type="button" data-k="${k - 1}" aria-label="Photo ${k}" aria-pressed="${k === 1}"><img src="${pic(l, k, 1)}" alt="" width="640" height="640"></button>`).join('')}</div></div></div>
-<div class="au-dbody">${tag(l)}<h2 id="auDlgName">${l.name}</h2><p>${l.txt}</p>${nums(l)}<div class="au-bid"></div><p class="au-pay"><b>Win now. Pay over time.</b> Choose Sezzle at checkout. Subject to Sezzle approval. Insured shipping is at cost.</p>
-<div class="au-valid"><div class="au-hs">${SEAL}</div><div><h3>Validated by Jason</h3><p>Every lot gets this sticker once Jason says it's real.</p></div></div>
-<h3>The piece</h3><dl class="au-prov"><div><dt>Maker</dt><dd>${/Jason Harris/.test(l.name + l.txt) ? 'Jason Harris' : 'Jerome Baker'}</dd></div>${l.size ? `<div><dt>Size</dt><dd>${l.size}</dd></div>` : ''}${l.id.startsWith('JBD') ? `<div><dt>JB registry</dt><dd>${l.id}</dd></div>` : ''}<div><dt>Certificate</dt><dd>Goes with the piece</dd></div></dl>${OPEN ? `<h3>${l.bids} bids so far</h3><table class="au-hist"><tbody>${hist}</tbody></table>` : ''}</div></div>`;
-    paintBid(l.shut ? 'closed' : 'form');
+<div class="au-dpic"><span class="au-sample">LOT ${no(l)}</span><div class="au-gal"><div class="au-track" tabindex="0" role="group" aria-label="Photos of ${esc(l.title)}. Use the arrow keys.">${ph.map((u, k) => `<img src="${esc(u)}" alt="${esc(l.title)}, photo ${k + 1} of ${ph.length}" width="1200" height="1200" draggable="false">`).join('')}</div>
+<div class="au-thumbs">${ph.length > 1 ? ph.map((u, k) => `<button type="button" aria-label="Photo ${k + 1}" aria-pressed="${k === 0}"><img src="${esc(u)}" alt="" width="640" height="640"></button>`).join('') : ''}</div></div></div>
+<div class="au-dbody">${tag(l)}<h2 id="auDlgName">${scrub(l.title)}</h2><p class="au-desc">${scrub(l.description).replace(/\n+/g, '<br>')}</p><div class="au-numbox">${nums(l)}</div><p class="au-res" hidden></p><div class="au-bid"></div><p class="au-pay"><b>Win now. Pay over time.</b> Choose Sezzle at checkout on totals up to $2,500. Subject to Sezzle approval. Insured shipping is at cost.</p>
+<div class="au-valid"><div class="au-hs">${SEAL}</div><div><h3>Validated by Jason</h3><p>Jason Harris checked this piece himself. Its certificate goes with it.</p></div></div>
+<h3>The piece</h3><dl class="au-prov">${l.maker ? `<div><dt>Maker</dt><dd>${esc(l.maker)}</dd></div>` : ''}${l.era ? `<div><dt>Year</dt><dd>${esc(l.era)}</dd></div>` : ''}${l.size ? `<div><dt>Size</dt><dd>${esc(l.size)}</dd></div>` : ''}${l.registry_id ? `<div><dt>JB registry</dt><dd>${esc(l.registry_id)}</dd></div>` : ''}<div><dt>Certificate</dt><dd>Goes with the piece</dd></div>${l.premium_pct ? `<div><dt>Buyer's premium</dt><dd>${l.premium_pct}%</dd></div>` : ''}</dl><div class="au-histbox"></div></div></div>`;
+    paintLot(true);
     gallery();
     dlg.querySelector('.au-x').addEventListener('click', () => dlg.close());
     document.documentElement.style.overflow = 'hidden';
@@ -191,11 +256,61 @@
     const inp = dlg.querySelector('#au-amt');
     // a phone would throw its keyboard over the lot, so only a mouse user lands in the box
     if (toBid && inp && matchMedia('(pointer: fine)').matches) { inp.focus(); inp.select(); }
-    tick();
+    refresh();
   };
-  dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; cur = null; });
+  // the numbers of the open lot; the bid box is only repainted when its state changes, never under someone typing
+  const paintLot = (force) => {
+    const l = cur;
+    if (!l) return;
+    dlg.querySelector('.au-numbox').innerHTML = nums(l);
+    const res = dlg.querySelector('.au-res');
+    res.hidden = !(l.status === 'open' && l.has_reserve && l.bid_count);
+    res.textContent = l.reserve_met ? 'The reserve is met. The high bidder wins it.' : 'The reserve has not been met yet.';
+    const want = autoMode(l), key = want + (l.leading ? 'L' : '') + (l.leading ? l.my_max : l.next_bid);
+    const busy = boxMode === 'review' || boxMode === 'result' || boxMode === 'limit' || (boxMode === 'register' && want === 'register');
+    const wasLead = dlg.dataset.lead === '1';
+    dlg.dataset.lead = l.leading ? '1' : '';
+    if (!force && wasLead && !l.leading && want === 'form' && boxMode !== 'review' && boxMode !== 'limit') {
+      paintBid('result', { leading: false, current_bid: l.current_bid, next_bid: l.next_bid });   // outbid while watching
+    } else if (force || (!busy && dlg.dataset.key !== key) || (want === 'closed' && boxMode !== 'closed')) paintBid(want);
+    dlg.dataset.key = key;
+    paintHist();
+  };
+  dlg.addEventListener('close', () => { document.documentElement.style.overflow = ''; cur = null; boxMode = ''; });
   dlg.addEventListener('mousedown', (ev) => { if (ev.target === dlg) { const r = dlg.getBoundingClientRect(); if (ev.clientX < r.left || ev.clientX > r.right || ev.clientY < r.top || ev.clientY > r.bottom) dlg.close(); } });
-  grid.addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); if (b) open(LOTS[b.dataset.open - 1], 'bid' in b.dataset); });
+  grid.addEventListener('click', (ev) => { const b = ev.target.closest('[data-open]'); const l = b && S.lots.find((x) => x.id === +b.dataset.open); if (l) open(l, 'bid' in b.dataset); });
+  if (meBar) meBar.addEventListener('click', (ev) => { if (ev.target.closest('[data-out]')) { store.set(''); S.me = null; refresh(); } });
+
+  let pending = false;
+  const refresh = () => {
+    if (pending) return Promise.resolve();
+    pending = true;
+    return call('/state', { k: store.get() || undefined, lot: cur ? cur.id : undefined }).then((j) => {
+      skew = Date.parse(j.now) - Date.now();
+      if (store.get() && j.me === null) store.set('');   // a key the app no longer knows
+      S = { lots: j.lots, me: j.me || null, terms: j.terms || [], history: j.history || [] };
+      loaded = true;
+      paintGrid();
+      if (cur) { const l = S.lots.find((x) => x.id === cur.id); if (l) { cur = l; paintLot(); } }
+      if (wantLot) { const l = S.lots.find((x) => x.id === wantLot); wantLot = 0; if (l && !cur) open(l, true); }
+    }).catch(() => { if (!loaded) { loaded = true; paintGrid(); } }).then(() => { pending = false; });
+  };
+  const tick = () => {
+    if (document.hidden) return;
+    document.querySelectorAll('.au-time[data-t]').forEach((el) => {
+      const l = S.lots.find((x) => x.id === +el.dataset.t);
+      if (!l) return;
+      const t = left(l);
+      if (el.textContent !== t) el.textContent = t;
+      el.classList.toggle('hot', Date.parse(l.ends_at) - now() < H);
+    });
+    // a clock that just ran out, or a lot that just opened: ask the app what happened
+    if (S.lots.some((l) => l.status === 'open' && Date.parse(l.ends_at) <= now() && Date.parse(l.ends_at) > now() - 4000)) refresh();
+  };
+  refresh();
+  setInterval(tick, 1000);
+  setInterval(() => { if (!document.hidden) refresh(); }, 8000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
 
   // ---------- no lots yet: tell me when the first one goes up ----------
   const note = $('auNote');
@@ -213,8 +328,6 @@
         .catch((why) => { bt.disabled = false; er.textContent = typeof why === 'string' && why ? why : 'That did not go through. Try again.'; });
     });
   }
-  tick();
-  setInterval(tick, 1000);
 
   // ---------- the holo stickers: the rainbow follows the pointer, or the tilt of the phone, and idles otherwise ----------
   if (!reduce) {

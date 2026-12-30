@@ -165,6 +165,19 @@
 .au-soon input[type=email]:focus-visible{outline:3px solid #2A3B8E;outline-offset:2px}
 .au-soon .au-tick{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}.au-soon .au-tick input{width:22px;height:22px;margin:0;accent-color:#DA2342}
 .au-soon .au-soon-sell{margin:14px 0 0;font-size:15px;font-weight:600}.au-soon a{color:#0A0A0A}
+.au-me{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin:0 0 24px;padding:12px 16px;border:3px solid #0A0A0A;background:#fff;font-size:15px;line-height:1.45;font-weight:600}
+.au-item.done .au-photo{filter:grayscale(.5);opacity:.75}
+.au-termsbox{margin-top:32px;max-width:760px;font-size:15px;line-height:1.5}.au-termsbox summary{cursor:pointer;font-weight:800;font-size:16px}
+.au-termsbox ol{margin:12px 0 0;padding-left:22px}.au-termsbox li{margin-bottom:8px}
+.au-bid input:is([type=email],[type=text],[type=tel]){display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:3px solid #0A0A0A;background:#fff;color:#0A0A0A;font:600 16px var(--body,sans-serif)}
+.au-bid input:focus-visible{outline:3px solid #2A3B8E;outline-offset:2px}
+.au-reg label{margin-bottom:10px}.au-reg > p:first-child{margin:0 0 12px;font-size:15px;line-height:1.45}
+.au-bid .au-tick{display:flex;gap:10px;align-items:flex-start;margin:12px 0;font-weight:700;font-size:14px;line-height:1.4}
+.au-bid .au-tick input{flex:none;width:22px;height:22px;margin:0;accent-color:#DA2342}
+.au-fine{margin:8px 0 0;font-size:13px;color:#444}.au-lead{margin:0 0 10px;padding:10px 12px;background:#05B48F;border:3px solid #0A0A0A;font-size:15px}
+.au-res{margin:-6px 0 14px;font-size:14px;font-weight:700}
+.au-hist tr.me td{background:#FFF9A8}
+.au-lots [hidden]{display:none !important}
 .au-note b{margin-right:6px;padding:3px 8px;background:#0A0A0A;color:#FFF100;font:700 12px var(--mono,monospace);letter-spacing:.12em}
 .au-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px 22px}
 @media (max-width:1100px){.au-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
