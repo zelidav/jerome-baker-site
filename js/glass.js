@@ -161,7 +161,7 @@ const glassBoot = () => {
       + `<span class="frame">${p.standard && !p.edition && sold(p) ? '' : `<span class="pill">${esc(p.edition || (p.shop || p.standard ? 'In stock' : '1 of 1'))}</span>`}${sold(p) ? `<span class="pill gone">${tagOf(p)}</span>` : ''}${bnpl(p) ? '<span class="pill bnpl">Buy now, pay later</span>' : ''}`
       + `<img class="cut" src="${img(p, !feature)}" alt="" loading="lazy" decoding="async"></span>`
       + `<span class="t-name">${esc(p.name)}</span><span class="t-sub">${esc(sub)}</span>`
-      + `<span class="t-price">${sold(p) ? `<s>${money(p.price)}</s>` : money(p.price)}${bnpl(p) ? `<small class="t-bnpl">or 4 × ${quarter(p.price)}</small>` : ''}</span></button>`;
+      + `<span class="t-price">${sold(p) ? (p.price > 0 ? `<s>${money(p.price)}</s>` : '') : money(p.price)}${bnpl(p) ? `<small class="t-bnpl">or 4 × ${quarter(p.price)}</small>` : ''}</span></button>`;
   };
   aisles.innerHTML = D.shelves.map((s) => {
     const ps = D.pieces.filter((p) => p.shelf === s.key);
@@ -446,7 +446,7 @@ const glassBoot = () => {
     $('#bSeries').textContent = [p.series, p.shape].filter(Boolean).join(', ');
     $('#bName').textContent = p.name;
     const pr = $('#bPrice');
-    pr.textContent = money(p.price);
+    pr.textContent = p.price > 0 || p.status === 'available' ? money(p.price) : '';   // a gift or a custom has no price to show
     pr.classList.toggle('sold', p.status !== 'available');
     $('#bStatus').textContent = p.status === 'available'
       ? (p.shop ? 'Available. Checkout and shipping happen on jeromebaker.com.' : p.online ? (p.shelf === 'maui' ? 'Available. Ships from Jason’s studio on Maui, with its provenance record. Shipping is figured from Maui at checkout.' : p.shelf === 'dead' ? 'In stock. Ships direct, usually within a few days.' : 'Available. Ships from the studio with its provenance record.') : 'Available through our team. Ask and we will hold it for you.')

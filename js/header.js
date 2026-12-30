@@ -14,8 +14,29 @@
   // the crew pages are built by a script, so their menu labels are brought in line here:
   // same words as the home, shop, glass and comics menus, and the page you're on lights up
   const LABEL = { 'glass/': 'Glass', 'shop/': 'Ritual Merch', 'crew/': 'The JB Crew', 'crew/match/': 'Find Your Crew',
-    'comics/': 'The Hot Shop', 'story/': 'The Story', 'travel/': 'Travel Guide', 'wholesale/': 'Wholesale', 'join/': 'Join the JB Fam' };
+    'comics/': 'The Hot Shop', 'story/': 'The Story', 'travel/': 'Travel Guide', 'wholesale/': 'Wholesale', 'join/': 'Join the JB Fam',
+    'fix/': 'Fix It Shop', 'auction/': 'Auctions', 'snodgrass/': 'Snodgrass Dreamer Collection' };
   const page = location.pathname.replace(/index\.html$/, '');
+  // the newer pages (the repair desk, the auction, the Snodgrass lot) go into the bar here, before Wholesale,
+  // so none of the 250 pages with a hard-coded menu needs rebuilding. Skipped when a page already has the link.
+  const nav0 = head.querySelector('nav[aria-label="Main"]');
+  if (nav0) {
+    const base0 = document.documentElement.dataset.base || (nav0.querySelector('a[href$="glass/"]') || { getAttribute: () => '' }).getAttribute('href').replace(/glass\/$/, '');
+    const bare = (a) => (a.getAttribute('href') || '').replace(/^(\.\.\/)+/, '');
+    const links = [...nav0.querySelectorAll('a')];
+    const before = links.find((a) => bare(a) === 'wholesale/' || (page.endsWith('/wholesale/') && a.getAttribute('aria-current')));
+    [['fix/', 'Fix It Shop'], ['auction/', 'Auctions'], ['snodgrass/', 'Snodgrass Dreamer Collection']].forEach(([h, t]) => {
+      if (links.some((a) => bare(a) === h)) return;
+      const a = document.createElement('a');
+      a.href = base0 + h;
+      a.textContent = t;
+      const at = before ? (before.parentNode.tagName === 'LI' ? before.parentNode : before) : null;
+      const node = nav0.querySelector('ul') ? Object.assign(document.createElement('li'), {}) : a;
+      if (node !== a) node.appendChild(a);
+      const box = nav0.querySelector('ul') || nav0;
+      if (at) { box.insertBefore(node, at); if (node === a) box.insertBefore(document.createTextNode(' '), at); } else { box.appendChild(document.createTextNode(' ')); box.appendChild(node); }
+    });
+  }
   head.querySelectorAll('nav[aria-label="Main"] a:not(.btn):not(.cartbtn)').forEach((a) => {
     const key = Object.keys(LABEL).find((k) => (a.getAttribute('href') || '').replace(/^(\.\.\/)+/, '') === k);
     if (!key) return;
