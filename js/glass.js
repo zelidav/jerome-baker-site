@@ -448,6 +448,7 @@ const glassBoot = () => {
     const pr = $('#bPrice');
     pr.textContent = p.price > 0 || p.status === 'available' ? money(p.price) : '';   // a gift or a custom has no price to show
     pr.classList.toggle('sold', p.status !== 'available');
+    pr.hidden = !pr.textContent;
     $('#bStatus').textContent = p.status === 'available'
       ? (p.shop ? 'Available. Checkout and shipping happen on jeromebaker.com.' : p.online ? (p.shelf === 'maui' ? 'Available. Ships from Jason’s studio on Maui, with its provenance record. Shipping is figured from Maui at checkout.' : p.shelf === 'dead' ? 'In stock. Ships direct, usually within a few days.' : 'Available. Ships from the studio with its provenance record.') : 'Available through our team. Ask and we will hold it for you.')
       : p.status === 'sold' ? 'Sold. Somebody already took this one home.' : 'In a collection. It is registered to its owner.';
