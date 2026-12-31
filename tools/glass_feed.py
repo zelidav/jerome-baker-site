@@ -1,7 +1,8 @@
 """Live glass feed: new pieces added in the JB app reach the site's Glass page with no rebuild and no deploy.
 
-Run by .github/workflows/glass-feed.yml every 15 minutes. Pulls /api/gallery, takes the pieces that have a cutout_url
-(the maker flow's transparent cutout) and are not already in js/glass-data.js, makes the same three images
+Run by .github/workflows/glass-feed.yml every 15 minutes. Pulls /api/gallery, takes the pieces that are not already in
+js/glass-data.js and have a cutout_url (the maker flow's transparent cutout) or, failing that, a photo (the background
+is taken off here, see auto_cutout: a piece registered on the admin side has no cutout), makes the same three images
 build_glass makes (same glass_fx treatment), and writes to an output folder (the `glass-feed` data branch):
 
   glass-feed.json   {img, shelf_order, shelves, pieces: [...same fields build_glass emits, + img, model], status: {id: {status, price}}, src, fx}
@@ -14,7 +15,7 @@ Every gallery piece's current status and price ride along in `status`, so a sale
   python tools/glass_feed.py <out_dir> [--site <dir with js/glass-data.js>] [--extra gallery_items.json] [--host URL]
 """
 
-import argparse, json, re, sys, time, urllib.error, urllib.request
+import argparse, hashlib, json, re, sys, time, urllib.error, urllib.request
 from pathlib import Path
 
 PID_OK = re.compile(r'^[A-Za-z0-9_-]{1,64}$')  # ids end up in file paths and page markup
@@ -52,6 +53,36 @@ def site_ids(site):
     head = 'window.JB_GLASS = '
     data = json.loads(txt[txt.index(head) + len(head):].rstrip().rstrip(';'))
     return {p['id'] for p in data['pieces']}
+
+
+_cut_session = None
+
+
+def auto_cutout(photo, dest):
+    """Take the background off a piece's photo (bytes) and save a transparent PNG at dest. Same model as the maker flow
+    (rembg + BiRefNet). Returns False, with the reason printed, when the result is not a usable cutout."""
+    global _cut_session
+    import io
+    from PIL import Image, ImageOps
+    try:
+        from rembg import new_session, remove
+    except ImportError:   # the workflow doesn't install it: only a run that meets a photo-only piece pays for it
+        import subprocess
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', 'rembg[cpu]==2.0.87'], check=True)
+        from rembg import new_session, remove
+    if _cut_session is None:
+        _cut_session = new_session('birefnet-general', providers=['CPUExecutionProvider'])
+    im = ImageOps.exif_transpose(Image.open(io.BytesIO(photo))).convert('RGB')
+    im.thumbnail((2400, 2400), Image.LANCZOS)
+    cut = remove(im, session=_cut_session, post_process_mask=False).convert('RGBA')
+    solid = cut.getchannel('A').point(lambda v: 255 if v > 40 else 0)
+    box = solid.getbbox()
+    cover = sum(solid.histogram()[255:]) / (im.width * im.height)
+    if not box or cover < .02 or cover > .9:   # nothing found, or the whole frame kept: not a cutout of one piece
+        print(f'auto cutout unusable (covers {cover:.0%} of the photo)', file=sys.stderr)
+        return False
+    cut.save(dest, 'PNG')
+    return True
 
 
 def shelf_of(p):
@@ -101,18 +132,31 @@ def main():
             continue
         st = {'available': 'available', 'sold': 'sold'}.get(g.get('status'), 'collected')
         status[pid] = {'status': st, 'price': g.get('price') or 0}
-        if (not g.get('cutout_url') or g.get('site') or pid in have or g.get('is_grouped')
+        photo = g.get('image_url') if g.get('has_image') and str(g.get('image_url') or '').startswith('/') else ''
+        if ((not g.get('cutout_url') and not photo) or g.get('site') or pid in have or g.get('is_grouped')
                 or (g.get('category') or '').startswith(bg.SKIP_CATS + bg.OWN_CATS_ON_SHOPIFY)
                 or (g.get('shape_code') or '').upper() in bg.OFF_SITE_SHAPES
                 or bg.SHOPIFY_TWIN.search(g.get('description') or '')):
             continue
-        keep = prev_src.get(pid) == g['cutout_url'] and pid in prev_pieces and (d / f'{pid}_z.webp').exists()
+        raw, source = None, g.get('cutout_url') or ''
+        if not source:   # no cutout from the app: the photo is the source, named by its content so a new photo is recut
+            try:
+                raw = fetch(a.host + photo)
+            except Exception as e:
+                print(f'skip {pid}: photo not fetched ({e})', file=sys.stderr)
+                continue
+            source = 'auto:' + hashlib.sha1(raw).hexdigest()
+        keep = prev_src.get(pid) == source and pid in prev_pieces and (d / f'{pid}_z.webp').exists()
         if keep:
             img = {k: prev_pieces[pid][k] for k in ('w', 'h', 'zw', 'zh', 'mouth', 'base', 'bw')}
         else:
             tmp = out / f'.{pid}.cutout'
             try:
-                tmp.write_bytes(fetch(g['cutout_url']))
+                if raw is None:
+                    tmp.write_bytes(fetch(source))
+                elif not auto_cutout(raw, tmp):
+                    print(f'skip {pid}: no usable cutout from its photo', file=sys.stderr)
+                    continue
                 img = bg.make_images(pid, src=tmp, out=d)
             except Exception as e:  # one bad cutout must not stop the others
                 print(f'skip {pid}: {e}', file=sys.stderr)
@@ -131,7 +175,7 @@ def main():
         piece['img'] = RAW + 'assets/glass/'
         piece['model'] = g.get('model_url') or ''
         pieces.append(piece)
-        src[pid] = g['cutout_url']
+        src[pid] = source
 
     # Shopify listings on the page (SHP-<product id>): one sold out there shows Sold here with no rebuild. Only when the
     # pull worked and came back non-empty, so a Shopify outage or rate-limit never marks the whole shelf sold.
@@ -144,10 +188,18 @@ def main():
             prods = []
             print(f'WARNING: Shopify pull failed ({e!r}); Shopify listings keep their built status', file=sys.stderr)
         if prods:
-            live = {f"SHP-{p['id']}" for p in prods if any(v.get('available') for v in p['variants'])}
+            live = {f"SHP-{p['id']}": p for p in prods if any(v.get('available') for v in p['variants'])}
             for i in shp:
                 if i not in live:
                     status[i] = {'status': 'sold'}  # no price: the page keeps the built one
+                    continue
+                # a price changed in Shopify shows here with no rebuild (the lowest in-stock variant, as the page lists it)
+                try:
+                    price = min(float(v['price']) for v in live[i]['variants'] if v.get('available'))
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if price > 0:
+                    status[i] = {'status': 'available', 'price': price}
     order = {k: i for i, (k, *_) in enumerate(bg.SHELVES)}
     rank = {'available': 0, 'sold': 1, 'collected': 2}
     pieces.sort(key=lambda x: (order[x['shelf']], rank[x['status']], -x['price'], x['name']))
