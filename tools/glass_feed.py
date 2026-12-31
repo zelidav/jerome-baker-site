@@ -15,7 +15,7 @@ Every gallery piece's current status and price ride along in `status`, so a sale
   python tools/glass_feed.py <out_dir> [--site <dir with js/glass-data.js>] [--extra gallery_items.json] [--host URL]
 """
 
-import argparse, hashlib, json, re, sys, time, urllib.error, urllib.request
+import argparse, hashlib, json, re, sys, tempfile, time, urllib.error, urllib.request
 from pathlib import Path
 
 PID_OK = re.compile(r'^[A-Za-z0-9_-]{1,64}$')  # ids end up in file paths and page markup
@@ -55,33 +55,45 @@ def site_ids(site):
     return {p['id'] for p in data['pieces']}
 
 
-_cut_session = None
+CUT_ENV = Path(tempfile.gettempdir()) / 'jb-glass-cutenv'   # rembg and its own numpy, apart from this script's
+CUT_CODE = r"""
+import io, sys
+from PIL import Image, ImageOps
+from rembg import new_session, remove
+im = ImageOps.exif_transpose(Image.open(sys.argv[1])).convert('RGB')
+im.thumbnail((2400, 2400), Image.LANCZOS)
+cut = remove(im, session=new_session('birefnet-general', providers=['CPUExecutionProvider']), post_process_mask=False).convert('RGBA')
+solid = cut.getchannel('A').point(lambda v: 255 if v > 40 else 0)
+cover = sum(solid.histogram()[255:]) / (im.width * im.height)
+if not solid.getbbox() or cover < .02 or cover > .9:   # nothing found, or the whole frame kept: not a cutout of one piece
+    sys.exit(f'covers {cover:.0%} of the photo')
+cut.save(sys.argv[2], 'PNG')
+"""
 
 
 def auto_cutout(photo, dest):
     """Take the background off a piece's photo (bytes) and save a transparent PNG at dest. Same model as the maker flow
-    (rembg + BiRefNet). Returns False, with the reason printed, when the result is not a usable cutout."""
-    global _cut_session
-    import io
-    from PIL import Image, ImageOps
+    (rembg + BiRefNet). It runs in a child process with its own packages: rembg pins an older numpy than the image
+    code here uses (the Actions runner refused to load both in one process). Installed on the first run that needs it.
+    Returns False, with the reason printed, when there is no usable cutout."""
+    import os, subprocess
+    env = dict(os.environ)
     try:
-        from rembg import new_session, remove
-    except ImportError:   # the workflow doesn't install it: only a run that meets a photo-only piece pays for it
-        import subprocess
-        subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', 'rembg[cpu]==2.0.87'], check=True)
-        from rembg import new_session, remove
-    if _cut_session is None:
-        _cut_session = new_session('birefnet-general', providers=['CPUExecutionProvider'])
-    im = ImageOps.exif_transpose(Image.open(io.BytesIO(photo))).convert('RGB')
-    im.thumbnail((2400, 2400), Image.LANCZOS)
-    cut = remove(im, session=_cut_session, post_process_mask=False).convert('RGBA')
-    solid = cut.getchannel('A').point(lambda v: 255 if v > 40 else 0)
-    box = solid.getbbox()
-    cover = sum(solid.histogram()[255:]) / (im.width * im.height)
-    if not box or cover < .02 or cover > .9:   # nothing found, or the whole frame kept: not a cutout of one piece
-        print(f'auto cutout unusable (covers {cover:.0%} of the photo)', file=sys.stderr)
+        import rembg  # noqa: F401  (a machine that already has a working rembg needs no private copy)
+    except Exception:
+        if not (CUT_ENV / 'rembg').exists():
+            subprocess.run([sys.executable, '-m', 'pip', 'install', '--quiet', '--target', str(CUT_ENV),
+                            'rembg[cpu]==2.0.87', 'numpy<2.6', 'pillow'], check=True)
+        env['PYTHONPATH'] = str(CUT_ENV)
+    src = Path(str(dest) + '.photo')
+    src.write_bytes(photo)
+    try:
+        r = subprocess.run([sys.executable, '-c', CUT_CODE, str(src), str(dest)], env=env, capture_output=True, text=True, timeout=900)
+    finally:
+        src.unlink(missing_ok=True)
+    if r.returncode:
+        print('auto cutout failed: ' + (r.stderr.strip().splitlines() or ['no output'])[-1][:300], file=sys.stderr)
         return False
-    cut.save(dest, 'PNG')
     return True
 
 
