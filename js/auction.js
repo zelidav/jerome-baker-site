@@ -62,7 +62,6 @@
   const H = 3600e3;
   const MATS = ['#7F8FE6', '#FFF100', '#F47A8E', '#5FD9BF'];
   const KINDS = { preop: 'Pre-op Baker', studio: 'Studio piece', maui: 'Maui Original, 1 of 1', collab: 'Collab', other: 'Jerome Baker' };
-  const SEAL = `<span class="au-seal" aria-hidden="true"><i class="foil"></i><img src="${base}assets/auction/seal-art.webp" alt="" width="560" height="560"><i class="glare"></i></span>`;
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   // lot copy is written by staff in the app, so the site's spelling swaps are applied here
   const scrub = (s) => esc(s).replace(/\b([Bb])ong/g, '$10ng').replace(/\b([Pp])ipe/g, '$1!pe').replace(/\b([Jj])oint/g, '$10int').replace(/\b([Ss])mok/g, '$1m0k');
@@ -112,7 +111,7 @@
     if (soon) soon.hidden = !loaded || lots.length > 0;
     grid.hidden = !lots.length;
     grid.innerHTML = lots.map((l, i) => `<article class="au-item${l.status !== 'open' ? ' done' : ''}" style="--mat:${MATS[(i + (i >> 2)) % 4]}">
-<button class="au-pic" type="button" data-open="${l.id}" aria-label="Look closer at ${esc(l.title)}"><img class="au-photo" src="${esc(l.photos[0] || '')}" alt="" width="640" height="640" loading="lazy">${SEAL}</button>
+<button class="au-pic" type="button" data-open="${l.id}" aria-label="Look closer at ${esc(l.title)}"><img class="au-photo" src="${esc(l.photos[0] || '')}" alt="" width="640" height="640" loading="lazy"></button>
 <span class="au-sample">LOT ${no(l)}</span>
 <div class="au-info">${tag(l)}<h3>${scrub(l.title)}</h3>${nums(l)}${live(l) && l.next_bid <= 2500 ? '<span class="au-split">Pay over time with Sezzle</span>' : ''}<button class="au-bidbtn" type="button" data-open="${l.id}" data-bid${l.status !== 'open' ? ' disabled' : ''}>${btnText(l)}</button></div></article>`).join('');
     paintMe();
@@ -245,8 +244,7 @@ ${field('au-r-name', 'Your name', 'text', 'name')}${field('au-r-email', 'Email',
 <div class="au-dpic"><span class="au-sample">LOT ${no(l)}</span><div class="au-gal"><div class="au-track" tabindex="0" role="group" aria-label="Photos of ${esc(l.title)}. Use the arrow keys.">${ph.map((u, k) => `<img src="${esc(u)}" alt="${esc(l.title)}, photo ${k + 1} of ${ph.length}" width="1200" height="1200" draggable="false">`).join('')}</div>
 <div class="au-thumbs">${ph.length > 1 ? ph.map((u, k) => `<button type="button" aria-label="Photo ${k + 1}" aria-pressed="${k === 0}"><img src="${esc(u)}" alt="" width="640" height="640"></button>`).join('') : ''}</div></div></div>
 <div class="au-dbody">${tag(l)}<h2 id="auDlgName">${scrub(l.title)}</h2><p class="au-desc">${scrub(l.description).replace(/\n+/g, '<br>')}</p><div class="au-numbox">${nums(l)}</div><p class="au-res" hidden></p><div class="au-bid"></div><p class="au-pay"><b>Win now. Pay over time.</b> Choose Sezzle at checkout on totals up to $2,500. Subject to Sezzle approval. Insured shipping is at cost.</p>
-<div class="au-valid"><div class="au-hs">${SEAL}</div><div><h3>Validated by Jason</h3><p>Jason Harris checked this piece himself. Its certificate goes with it.</p></div></div>
-<h3>The piece</h3><dl class="au-prov">${l.maker ? `<div><dt>Maker</dt><dd>${esc(l.maker)}</dd></div>` : ''}${l.era ? `<div><dt>Year</dt><dd>${esc(l.era)}</dd></div>` : ''}${l.size ? `<div><dt>Size</dt><dd>${esc(l.size)}</dd></div>` : ''}${l.registry_id ? `<div><dt>JB registry</dt><dd>${esc(l.registry_id)}</dd></div>` : ''}<div><dt>Certificate</dt><dd>Goes with the piece</dd></div>${l.premium_pct ? `<div><dt>Buyer's premium</dt><dd>${l.premium_pct}%</dd></div>` : ''}</dl><div class="au-histbox"></div></div></div>`;
+<h3>The piece</h3><dl class="au-prov">${l.maker ? `<div><dt>Maker</dt><dd>${esc(l.maker)}</dd></div>` : ''}${l.era ? `<div><dt>Year</dt><dd>${esc(l.era)}</dd></div>` : ''}${l.size ? `<div><dt>Size</dt><dd>${esc(l.size)}</dd></div>` : ''}${l.registry_id ? `<div><dt>JB registry</dt><dd>${esc(l.registry_id)}</dd></div>` : ''}${l.premium_pct ? `<div><dt>Buyer's premium</dt><dd>${l.premium_pct}%</dd></div>` : ''}</dl><div class="au-histbox"></div></div></div>`;
     paintLot(true);
     gallery();
     dlg.querySelector('.au-x').addEventListener('click', () => dlg.close());
@@ -352,7 +350,7 @@ ${field('au-r-name', 'Your name', 'text', 'name')}${field('au-r-email', 'Email',
     const raw = cin.value.replace(/[$,\s]/g, ''), v = Number(raw);
     if (!raw || !(v > 0)) { cout.textContent = 'Type what you think it will sell for.'; return; }
     const jb = Math.round(v * 10) / 100, eb = Math.round(v * 13.6 + 40) / 100, d = eb - jb;
-    cout.textContent = `JB takes ${usd(jb, 1)}. eBay takes ${usd(eb, 1)}. ` + (jb >= v ? 'That one is too small to be worth selling here.' : `You walk away with ${usd(v - jb, 1)}` + (d >= .005 ? `, which is ${usd(d, 1)} more. Shipping is separate on both.` : d <= -.005 ? `, which is ${usd(-d, 1)} less, with Jason's check included. Shipping is separate on both.` : ', the same either way.'));
+    cout.textContent = `JB takes ${usd(jb, 1)}. eBay takes ${usd(eb, 1)}. ` + (jb >= v ? 'That one is too small to be worth selling here.' : `You walk away with ${usd(v - jb, 1)}` + (d >= .005 ? `, which is ${usd(d, 1)} more. Shipping is separate on both.` : d <= -.005 ? `, which is ${usd(-d, 1)} less. Shipping is separate on both.` : ', the same either way.'));
   };
   cin.addEventListener('input', calc);
   $('auCalc').addEventListener('submit', (ev) => ev.preventDefault());
@@ -390,24 +388,24 @@ ${field('au-r-name', 'Your name', 'text', 'name')}${field('au-r-email', 'Email',
     const fail = (el, m) => { err.textContent = m; el.focus(); };
     if (!$('au-piece').value.trim()) return fail($('au-piece'), 'Tell us what it is.');
     const yr = $('au-year').value.trim();
-    if (yr && !(/^\d{4}$/.test(yr) && +yr >= 1991 && +yr <= new Date().getFullYear())) return fail($('au-year'), 'Jerome Baker started in 1991. Check the year, or leave it blank.');
+    if (yr && !(/^\d{4}$/.test(yr) && +yr >= 1960 && +yr <= new Date().getFullYear())) return fail($('au-year'), 'Check the year, or leave it blank.');
     if (!shots.length) return fail(files, 'Add at least one photo.');
     if (!$('au-name').value.trim()) return fail($('au-name'), 'Add your name.');
-    if (!$('au-email').value.trim() || !$('au-email').checkValidity()) return fail($('au-email'), 'Add an email so Jason can get back to you.');
+    if (!$('au-email').value.trim() || !$('au-email').checkValidity()) return fail($('au-email'), 'Add an email so we can get back to you.');
     err.textContent = '';
     const v = (n) => String((form.elements[n] && form.elements[n].value) || '').trim();
     const btn = form.querySelector('button[type=submit]'), label = btn.textContent;
     const fields = {
       name: v('name'), email: v('email'), phone: v('phone'),
       sms_consent: $('au-sms').checked ? '1' : '',
-      piece: v('piece'), era: v('era'), year: v('year'), source: v('source'),
+      maker: v('maker'), piece: v('piece'), era: v('era'), year: v('year'), source: v('source'),
       signed: (form.querySelector('[name=signed]:checked') || {}).value || '', marks: v('marks'), hope: v('hope'),
     };
     btn.disabled = true;
     btn.textContent = 'Sending\u2026';
     window.JBSend('consign', fields, shots.map((x) => x.f)).then((r) => {
       form.querySelectorAll('fieldset, .reach-row, label, .reach-go, .au-photos, #auPhotoMsg').forEach((x) => (x.hidden = true));
-      if (r.ref) ok.textContent = `Got it. Your reference is ${r.ref}. Jason looks at the photos and emails you back.`;
+      if (r.ref) ok.textContent = `Got it. Your reference is ${r.ref}. We look at the photos and email you back.`;
       ok.hidden = false;
       ok.focus({ preventScroll: true });
     }).catch((why) => {
